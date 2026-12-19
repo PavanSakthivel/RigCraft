@@ -1,0 +1,21 @@
+# Source: Lian Li's LANCOOL 216 product page (spec_source_url), read 2026-12-19.
+# Not published, so left out: GPU length with a front radiator, whether the
+# GPU figure includes front fans, and separate radiator thickness limits.
+# The page says the top has a 63 mm gap for a radiator plus fans combined;
+# that is not a radiator-only thickness, so top_rad_max_thickness_mm is left out.
+slug: lian-li-lancool-216
+category: case
+brand: Lian Li
+model: LANCOOL 216
+spec_source_url: https://lian-li.com/product/lancool-216/
+manual_url: https://drive.google.com/file/d/1bd8RM6ZibcrKrpMEFGQRtlzj4g9R_lIy/view?usp=sharing
+spec_status: unverified   # check every value against the page, then set verified + date
+verified_at:
+specs:
+  supported_form_factors: [atx, micro_atx, mini_itx]   # page also lists E-ATX under 280 mm
+  max_gpu_length_mm: 392
+  max_cooler_height_mm: 180.5
+  max_psu_length_mm: 220
+  front_radiator_sizes_mm: [240, 280, 360]
+  top_radiator_sizes_mm: [240, 280, 360]
+  included_fans_summary: 2 x 160 mm front, 1 x 140 mm rear (front fans ARGB on 216RX/RW)
