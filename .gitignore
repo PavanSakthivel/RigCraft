@@ -1,0 +1,37 @@
+# Secrets & local env (ALWAYS ignore - track .env.example instead)
+.env
+.env.*
+!.env.example
+
+# Local SQLite database (rebuilt from YAML catalog + migrations)
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Python / FastAPI
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Frontend (Vite / React / Node)
+node_modules/
+frontend/dist/
+.vite/
+*.local
+
+# OS & Editors
+Thumbs.db
+Desktop.ini
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
