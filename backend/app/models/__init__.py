@@ -1,1 +1,5 @@
-"""SQLAlchemy table models. Every model inherits app.db.Base."""
+"""SQLAlchemy tables. Import every model here so Alembic and create_all can see them."""
+
+from app.models.part import Part
+
+__all__ = ["Part"]

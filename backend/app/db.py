@@ -2,32 +2,52 @@
 
 from collections.abc import Iterator
 
-from sqlalchemy import create_engine, event
+from sqlalchemy import Engine, MetaData, create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.config import settings
 
-# SQLite only allows the thread that opened a connection to use it by default;
-# FastAPI serves requests from a thread pool, so that check is turned off.
-_connect_args = {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {}
 
-engine = create_engine(settings.database_url, connect_args=_connect_args)
+def make_engine(url: str) -> Engine:
+    """Create an engine; tests call this to get a throwaway SQLite database."""
+    is_sqlite = url.startswith("sqlite")
+    # SQLite only allows the thread that opened a connection to use it by default;
+    # FastAPI serves requests from a thread pool, so that check is turned off.
+    connect_args = {"check_same_thread": False} if is_sqlite else {}
+    new_engine = create_engine(url, connect_args=connect_args)
 
-if settings.database_url.startswith("sqlite"):
-    # SQLite ignores foreign keys unless asked, while Postgres always enforces them.
-    # Turning them on locally catches broken references before deployment.
-    @event.listens_for(engine, "connect")
-    def _enable_sqlite_foreign_keys(dbapi_connection, _connection_record):
-        cursor = dbapi_connection.cursor()
-        cursor.execute("PRAGMA foreign_keys=ON")
-        cursor.close()
+    if is_sqlite:
+        # SQLite ignores foreign keys unless asked, while Postgres always enforces them.
+        # Turning them on locally catches broken references before deployment.
+        @event.listens_for(new_engine, "connect")
+        def _enable_sqlite_foreign_keys(dbapi_connection, _connection_record):
+            cursor = dbapi_connection.cursor()
+            cursor.execute("PRAGMA foreign_keys=ON")
+            cursor.close()
 
+    return new_engine
+
+
+engine = make_engine(settings.database_url)
 
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 
+# Fixed names for indexes and constraints, so Alembic can find them again later
+# (SQLite migrations rebuild tables and need to know what each constraint is called).
+NAMING_CONVENTION = {
+    "ix": "ix_%(column_0_label)s",
+    "uq": "uq_%(table_name)s_%(column_0_name)s",
+    "ck": "ck_%(table_name)s_%(constraint_name)s",
+    "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
+    "pk": "pk_%(table_name)s",
+}
+
+
 class Base(DeclarativeBase):
     """Every SQLAlchemy model in app/models inherits from this."""
+
+    metadata = MetaData(naming_convention=NAMING_CONVENTION)
 
 
 def get_db() -> Iterator[Session]:
