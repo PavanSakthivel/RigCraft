@@ -4,7 +4,7 @@ import pytest
 
 from app.rules.engine import Build, Outcome, check, run_checks
 from app.schemas.analysis import Verdict
-from app.schemas.parts import Category, CoolerType, PartRecord
+from app.schemas.parts import CaseSpecs, Category, CoolerType, PartRecord
 
 SPECS = {
     "gpu": {
@@ -96,6 +96,17 @@ def test_missing_spec_is_unknown_and_the_check_never_runs():
     assert result.verdict is Verdict.UNKNOWN
     assert result.missing_fields == ["case.front_rad_max_thickness_mm"]
     assert result.fields_used == ["gpu.length_mm"]
+    assert not report.compatible
+
+
+def test_case_with_every_optional_spec_empty_never_passes():
+    optional = [name for name, info in CaseSpecs.model_fields.items() if not info.is_required()]
+    checks = [check(id=n, title=n, needs=[f"case.{n}"])(must_not_run) for n in optional]
+
+    report = run_checks(Build([part("case")]), checks)
+
+    assert len(report.results) == len(optional) > 0
+    assert all(result.verdict is Verdict.UNKNOWN for result in report.results)
     assert not report.compatible
 
 
