@@ -14,6 +14,13 @@ class Verdict(StrEnum):
     PASS = "pass"
 
 
+class RadiatorPosition(StrEnum):
+    """Where the user plans to mount an AIO's radiator."""
+
+    FRONT = "front"
+    TOP = "top"
+
+
 class PartLink(BaseModel):
     """Where to look up the specs a check relied on."""
 
@@ -37,6 +44,7 @@ class CheckResult(BaseModel):
     fields_used: list[str] = []
     missing_fields: list[str] = []  # specs the maker doesn't publish: catalog to-do list
     missing_parts: list[Category] = []  # parts the user hasn't chosen yet
+    missing_choices: list[str] = []  # other decisions still open, e.g. radiator position
     links: list[PartLink] = []
 
 

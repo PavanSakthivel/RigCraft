@@ -15,23 +15,39 @@ A check is a small function that declares the spec fields it needs:
 The engine works out whether the check can run. The function is only called when every
 needed spec is there, and it only sees the fields it declared, so it can't quietly
 depend on a spec that might be missing.
+
+Besides specs, a check can declare "build.radiator_position": a choice the user makes
+that isn't a property of any part.
 """
 
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from app.schemas.analysis import BuildReport, CheckResult, PartLink, SkippedCheck, Verdict
+from app.schemas.analysis import (
+    BuildReport,
+    CheckResult,
+    PartLink,
+    RadiatorPosition,
+    SkippedCheck,
+    Verdict,
+)
 from app.schemas.parts import SPEC_MODELS, Category, PartRecord
 
 # A build can hold several of these; every other category is limited to one part.
 MULTIPLE_ALLOWED = {Category.STORAGE}
 
+# Choices that belong to the build rather than to a part.
+BUILD_CHOICES = {"build.radiator_position"}
+
 
 class Build:
-    """The parts a user has chosen so far."""
+    """The parts a user has chosen so far, and how they plan to mount them."""
 
-    def __init__(self, parts: Iterable[PartRecord]):
+    def __init__(
+        self, parts: Iterable[PartRecord], radiator_position: RadiatorPosition | None = None
+    ):
+        self.radiator_position = radiator_position
         self._parts: dict[Category, list[PartRecord]] = {}
         for part in parts:
             chosen = self._parts.setdefault(part.category, [])
@@ -46,8 +62,10 @@ class Build:
         """Look up "gpu.length_mm". None means the maker doesn't publish it.
 
         For storage this is a list with one value per drive, or None if any drive
-        lacks the spec.
+        lacks the spec. For a build choice, None means it is still open.
         """
+        if field in BUILD_CHOICES:
+            return getattr(self, field.removeprefix("build."))
         category, name = split_field(field)
         values = [getattr(part.specs, name) for part in self.parts_in(category)]
         if category in MULTIPLE_ALLOWED:
@@ -109,9 +127,10 @@ def check(
         if not new_check.needs:
             raise ValueError(f"check '{id}' must declare the fields it needs")
         for field in new_check.fields:
-            split_field(field)
+            if field not in BUILD_CHOICES:
+                split_field(field)
         for field in new_check.applies_if:
-            if split_field(field)[0] in MULTIPLE_ALLOWED:
+            if field not in BUILD_CHOICES and split_field(field)[0] in MULTIPLE_ALLOWED:
                 raise ValueError(f"'{field}': applies_if needs a category with one part")
         return new_check
 
@@ -119,7 +138,8 @@ def check(
 
 
 def run_check(build: Build, item: Check) -> CheckResult | SkippedCheck:
-    categories = list(dict.fromkeys(split_field(field)[0] for field in item.fields))
+    spec_fields = [field for field in item.fields if field not in BUILD_CHOICES]
+    categories = list(dict.fromkeys(split_field(field)[0] for field in spec_fields))
     links = [
         PartLink(
             slug=part.slug,
@@ -157,8 +177,11 @@ def run_check(build: Build, item: Check) -> CheckResult | SkippedCheck:
 
     used = [field for field in item.fields if field not in missing]
     blocking = [field for field in missing if field in item.needs or field in item.applies_if]
-    if blocking:
-        outcome = Outcome(Verdict.UNKNOWN, f"Not published: {', '.join(blocking)}.")
+    unpublished = [field for field in blocking if field not in BUILD_CHOICES]
+    if unpublished:
+        outcome = Outcome(Verdict.UNKNOWN, f"Not published: {', '.join(unpublished)}.")
+    elif blocking:
+        outcome = Outcome(Verdict.UNKNOWN, f"Still to decide: {', '.join(blocking)}.")
     else:
         outcome = item.run(specs)
 
@@ -169,7 +192,8 @@ def run_check(build: Build, item: Check) -> CheckResult | SkippedCheck:
         message=outcome.message,
         math=outcome.math,
         fields_used=used,
-        missing_fields=missing,
+        missing_fields=[field for field in missing if field not in BUILD_CHOICES],
+        missing_choices=[field for field in missing if field in BUILD_CHOICES],
         links=links,
     )
 
