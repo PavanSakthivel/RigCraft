@@ -1,0 +1,1 @@
+"""RigCraft backend application package."""
