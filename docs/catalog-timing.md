@@ -14,3 +14,4 @@ are left out, never guessed.
 | Part | Minutes | Hard to find / left out |
 | --- | --- | --- |
 | lian-li-lancool-216 (step 1) | not timed | GPU length with front radiator, radiator thickness limits |
+| intel-core-i5-14400f | batched | nothing; Intel's page has every field |
