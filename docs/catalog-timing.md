@@ -28,3 +28,31 @@ are left out, never guessed.
 | corsair-rm750e | batched | dimensions printed without axis labels; length inferred as 140 mm |
 | corsair-cx650 | batched | first URL tried was the CX750 page |
 | lian-li-a3-matx | batched | manual is on Google Drive and couldn't be opened; no front radiator mount listed; included fans not published |
+
+**Total for the 14 parts above (2026-12-29): about 10 minutes, so under a minute each.**
+Almost all of it was waiting for pages, read several at a time.
+
+## Sites that couldn't be read automatically
+
+AMD (amd.com timed out three times, so the Ryzen 5 7600 is not in yet), Kingston (403),
+Crucial (request rejected), Noctua (429), MSI (403) and Western Digital (404 on the
+SN7100 page). None of these are a problem in a normal browser.
+
+## Specs makers most often don't publish (catalog to-do list)
+
+| Spec | Missing on | Effect |
+| --- | --- | --- |
+| RAM `module_height_mm` | both Corsair kits | a RAM-height check would show Unknown |
+| GPU board power from the card maker | both ASUS cards | NVIDIA's reference figure used instead |
+| Direct manual PDF link | both ASUS boards | the manual download page is linked |
+| Case GPU limit with a front radiator | LANCOOL 216, A3-mATX | front-AIO builds get a Warning, not a Pass |
+| Case radiator thickness limits | LANCOOL 216, A3-mATX | not used by any check yet |
+| Cooler RAM clearance | AK400 | not used by any check yet |
+
+## Sample builds (seeded catalog, POST /analyze)
+
+| Build | Result |
+| --- | --- |
+| 14400F, PRIME B760M-A WIFI, DDR5-5600, RTX 5060, 990 EVO Plus, AK400, CX650, A3-mATX | Compatible: 7 Pass, 2 n/a (no AIO) |
+| 14400F on the AM5 TUF B650, RTX 5060 Ti, LS720 SE front, RM750e, LANCOOL 216 | Error: socket. Warning: front radiator (392 - 27 - 25 = 340 mm for a 229 mm card) |
+| Same board and AIO (top) in the A3-mATX | Errors: socket, ATX board in an mATX case |
