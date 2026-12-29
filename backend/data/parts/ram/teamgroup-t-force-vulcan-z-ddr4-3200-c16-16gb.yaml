@@ -1,0 +1,14 @@
+# Source: TEAMGROUP page for the kit (spec_source_url), read 2026-12-29 in a browser.
+# The page names it "VULCAN Z DDR4 DESKTOP MEMORY GRAY 16GB(2x8GB) 3200MHz CL16". Not published on the page: module height.
+slug: teamgroup-t-force-vulcan-z-ddr4-3200-c16-16gb
+category: ram
+brand: TEAMGROUP
+model: T-FORCE VULCAN Z 16GB (2x8GB) DDR4-3200 CL16 (TLZGD416G3200HC16CDC01)
+spec_source_url: https://www.teamgroupinc.com/en/product-detail/memory/T-FORCE/vulcan-z-ddr4-gray/vulcan-z-ddr4-gray-TLZGD416G3200HC16CDC01/
+spec_status: unverified
+verified_at:
+specs:
+  memory_type: ddr4
+  modules_count: 2
+  capacity_gb: 16
+  speed_mts: 3200

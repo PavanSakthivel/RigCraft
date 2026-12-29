@@ -1,0 +1,15 @@
+# Source: Kingston page for the kit (spec_source_url), read 2026-12-29 in a browser.
+# The FURY Beast DDR4 family page lists KF432C16BBK2/16 among its 3200MT/s, kit-of-2 part numbers (K2 = kit of two, /16 = 16 GB in all). "Dimensions 133.35mm x 34.1mm x 7.2mm" is printed for the whole family.
+slug: kingston-fury-beast-ddr4-3200-c16-16gb
+category: ram
+brand: Kingston
+model: FURY Beast 16GB (2x8GB) DDR4-3200 CL16 (KF432C16BBK2/16)
+spec_source_url: https://www.kingston.com/en/memory/gaming/kingston-fury-beast-ddr4-memory
+spec_status: unverified
+verified_at:
+specs:
+  memory_type: ddr4
+  modules_count: 2
+  capacity_gb: 16
+  speed_mts: 3200
+  module_height_mm: 34.1

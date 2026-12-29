@@ -1,0 +1,14 @@
+# Source: Seagate product page (spec_source_url), read 2026-12-29 in a browser.
+# "PCIe Gen4", "M.2 2280 form factor", model ZP1000GS3A001 (1000GB). Seagate India showed it as out of stock on 2026-12-29.
+slug: seagate-firecuda-x1070-1tb
+category: storage
+brand: Seagate
+model: FireCuda X1070 1TB (ZP1000GS3A001)
+spec_source_url: https://www.seagate.com/in/en/products/gaming-drives/pc-gaming/firecuda-x1070-ssd/
+spec_status: unverified
+verified_at:
+specs:
+  interface: nvme
+  form_factor: m2_2280
+  capacity_gb: 1000
+  pcie_gen: 4
