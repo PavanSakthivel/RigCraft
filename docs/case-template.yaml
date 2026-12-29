@@ -1,0 +1,25 @@
+# Copy every value from the manufacturer's spec page (spec_source_url).
+# Leave an optional field out if the maker doesn't publish it.
+# Save the copy as backend/data/parts/case/<slug>.yaml (the folder must be the category).
+slug: brand-model-name          # lowercase-with-dashes, same as the file name
+category: case
+brand:
+model:
+spec_source_url:
+manual_url:
+spec_status: unverified         # change to verified after you double-check
+verified_at:                    # YYYY-MM-DD, the day you checked
+specs:
+  supported_form_factors: []    # at least one of: atx, micro_atx, mini_itx
+  max_gpu_length_mm:
+  max_cooler_height_mm:
+  max_psu_length_mm:
+  front_radiator_sizes_mm: []   # e.g. [240, 360]; [] if the maker says none fit
+                                # sizes allowed: 120, 140, 240, 280, 360, 420
+  top_radiator_sizes_mm: []
+  # Optional: uncomment only the ones the maker publishes
+  # max_gpu_length_with_front_rad_mm:
+  # max_gpu_length_includes_front_fans:
+  # front_rad_max_thickness_mm:
+  # top_rad_max_thickness_mm:
+  # included_fans_summary:
