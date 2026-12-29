@@ -383,8 +383,46 @@ def test_psu_wattage_thresholds(psu_w, atx, verdict):
 def test_psu_wattage_says_so_when_it_falls_back_to_tdp():
     result = run("psu-wattage", part("cpu", tdp_w=105), part("gpu"), part("psu"))
 
-    assert "105 W CPU (TDP, no turbo figure published)" in result.math
+    assert "105-142 W CPU (estimated from 105 W TDP; peak power not published)" in result.math
     assert result.missing_fields == ["cpu.max_turbo_power_w"]
+
+
+# Ryzen 5 7600 (65 W TDP, no PPT published) with an RTX 5060 Ti class card (180 W,
+# maker recommends 550 W): 305-348 W steady, x 1.2 = 418 W.
+@pytest.mark.parametrize(
+    ("psu_w", "verdict", "says"),
+    [
+        (300, Verdict.ERROR, "below the estimated steady load of 305 W"),  # TDP only
+        (305, Verdict.WARNING, "about 550 W would be safer"),
+        (417, Verdict.WARNING, "about 550 W would be safer"),
+        (450, Verdict.WARNING, "the GPU maker recommends 550 W"),
+        (549, Verdict.WARNING, "the GPU maker recommends 550 W"),
+        (550, Verdict.PASS, "covers the estimated load"),
+    ],
+)
+def test_psu_wattage_is_cautious_when_cpu_peak_power_is_unpublished(psu_w, verdict, says):
+    result = run(
+        "psu-wattage",
+        part("cpu", tdp_w=65),
+        part("gpu", tbp_w=180, recommended_psu_w=550),
+        part("psu", wattage_w=psu_w, atx_version="3.1"),
+    )
+
+    assert result.verdict is verdict
+    assert says in result.message
+    assert "= 305-348 W steady; x 1.2 headroom = 418 W" in result.math
+
+
+def test_published_peak_power_ignores_the_gpu_recommendation():
+    """With a real CPU ceiling, RigCraft's own headroom decides, as before."""
+    result = run(
+        "psu-wattage",
+        part("cpu", tdp_w=65, max_turbo_power_w=100),
+        part("gpu", tbp_w=180, recommended_psu_w=550),
+        part("psu", wattage_w=450, atx_version="3.1"),  # 100 + 180 + 80 = 360 x 1.2 = 432
+    )
+
+    assert result.verdict is Verdict.PASS
 
 
 @pytest.mark.parametrize(
@@ -536,7 +574,7 @@ def test_psu_wattage_additional_cases():
         part("gpu", tbp_w=300),
         part("psu"),
     )
-    assert "= 425-445 W steady" in no_turbo.math
+    assert "= 425-468 W steady" in no_turbo.math  # high end: 65 W TDP x 1.35 = 88 W
 
     atx30_pass = run(
         "psu-wattage",
