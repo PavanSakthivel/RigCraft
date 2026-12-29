@@ -1,0 +1,18 @@
+# Source: ARCTIC's Liquid Freezer III Pro 360 page, ACFRE00180A (spec_source_url), read 2026-12-29.
+# Radiator 398 x 120 x 38 mm; three 120 mm fans, 25 mm thick. The page says the case
+# needs at least 63 mm of clearance for radiator and fans (its drawing shows 66 mm).
+# Sockets per the spec sheet.
+slug: arctic-liquid-freezer-iii-pro-360
+category: cooler
+brand: ARCTIC
+model: Liquid Freezer III Pro 360 (ACFRE00180A)
+spec_source_url: https://www.arctic.de/en/Liquid-Freezer-III-Pro-360/ACFRE00180A
+manual_url: https://support.arctic.de/liquid-freezer-III-pro-360
+spec_status: unverified
+verified_at:
+specs:
+  cooler_type: aio
+  supported_sockets: [LGA1851, LGA1700, AM5, AM4]
+  radiator_size_mm: 360
+  radiator_thickness_mm: 38
+  fan_thickness_mm: 25

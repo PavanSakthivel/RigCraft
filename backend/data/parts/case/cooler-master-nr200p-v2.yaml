@@ -1,0 +1,21 @@
+# Source: Cooler Master MasterBox NR200P V2 page (spec_source_url), read 2026-12-29.
+# Mini-ITX only. CPU cooler 67 mm; SFX / SFX-L PSU up to 130 mm. GPU 334 mm without
+# going past the front bracket (357 mm if it does): the smaller figure is recorded.
+# Radiators on top only (120/140/240/280 mm); none at the front.
+slug: cooler-master-nr200p-v2
+category: case
+brand: Cooler Master
+model: MasterBox NR200P V2
+spec_source_url: https://www.coolermaster.com/en-global/products/masterbox-nr200p-v2.html
+manual_url: https://coolermaster.egnyte.com/dl/rmkEobMvtT
+spec_status: unverified
+verified_at:
+specs:
+  supported_form_factors: [mini_itx]
+  max_gpu_length_mm: 334
+  max_cooler_height_mm: 67
+  max_psu_length_mm: 130
+  supported_psu_form_factors: [sfx, sfx_l]
+  front_radiator_sizes_mm: []
+  top_radiator_sizes_mm: [120, 140, 240, 280]
+  included_fans_summary: 1 x 120 mm bottom

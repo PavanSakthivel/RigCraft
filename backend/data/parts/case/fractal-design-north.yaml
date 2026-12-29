@@ -1,0 +1,22 @@
+# Source: Fractal Design's North page (spec_source_url), read 2026-12-29 (by a page-reading
+# helper, not checked line by line in a browser: verify first).
+# GPU up to 355 mm, or 300 mm with a 360 mm front radiator; CPU cooler up to 145 mm;
+# ATX PSU up to 255 mm. Front radiators 120-360 mm, top 120/240 mm.
+slug: fractal-design-north
+category: case
+brand: Fractal Design
+model: North
+spec_source_url: https://www.fractal-design.com/products/cases/north/north/black/
+manual_url: https://assets.fractal-design.com/files/uxzbxy2o/production/6f9ccb3a36843c7b3e696a62dfa5e7370db78da7.pdf
+spec_status: unverified
+verified_at:
+specs:
+  supported_form_factors: [atx, micro_atx, mini_itx]
+  max_gpu_length_mm: 355
+  max_gpu_length_with_front_rad_mm: 300   # with a 360 mm front radiator
+  max_cooler_height_mm: 145
+  max_psu_length_mm: 255
+  supported_psu_form_factors: [atx]
+  front_radiator_sizes_mm: [120, 140, 240, 280, 360]
+  top_radiator_sizes_mm: [120, 240]
+  included_fans_summary: 2 x 140 mm front (Aspect 14 PWM)
