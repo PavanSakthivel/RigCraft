@@ -24,3 +24,4 @@ are left out, never guessed.
 | samsung-990-evo-plus-1tb | batched | product page omits M.2 size; read the PDF data sheet. WD and Crucial pages failed first |
 | samsung-870-evo-1tb | batched | nothing |
 | deepcool-ak400 | batched | RAM clearance not published |
+| deepcool-ls720-se | batched | nothing |
