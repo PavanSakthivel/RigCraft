@@ -23,6 +23,11 @@ UNPUBLISHED_PEAK_FACTOR = 1.35
 # PSUs are sold in 50 W steps, so suggestions are rounded up to the next one.
 PSU_STEP_W = 50
 
+# Typical of budget UPS units; the user can change it.
+DEFAULT_UPS_POWER_FACTOR = 0.6
+# Extra room so the UPS isn't run at its limit; RigCraft's rule of thumb, adjustable.
+DEFAULT_UPS_RUNTIME_MARGIN = 1.25
+
 
 @dataclass(frozen=True)
 class LoadEstimate:

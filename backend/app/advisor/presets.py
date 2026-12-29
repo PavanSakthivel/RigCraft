@@ -21,7 +21,9 @@ def available_presets(presets: list[Preset], statuses: dict[str, str]) -> Preset
     string). A slug missing from the catalog counts as unverified."""
     shown, hidden = [], []
     for preset in presets:
-        unverified = [s for s in preset.part_slugs if statuses.get(s) != SpecStatus.VERIFIED]
+        unverified = list(
+            dict.fromkeys(s for s in preset.part_slugs if statuses.get(s) != SpecStatus.VERIFIED)
+        )
         if unverified:
             hidden.append(
                 HiddenPreset(slug=preset.slug, name=preset.name, unverified_parts=unverified)

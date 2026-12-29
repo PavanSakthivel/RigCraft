@@ -2,6 +2,7 @@
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.advisor.power import DEFAULT_UPS_POWER_FACTOR, DEFAULT_UPS_RUNTIME_MARGIN
 from app.schemas.analysis import RadiatorPosition, Verdict
 from app.schemas.builds import Workload
 from app.schemas.parts import Category
@@ -86,7 +87,7 @@ class Preset(BaseModel):
     workload: Workload
     description: str
     radiator_position: RadiatorPosition | None = None
-    part_slugs: list[str]
+    part_slugs: list[str] = Field(min_length=1)
 
 
 class HiddenPreset(BaseModel):
@@ -114,8 +115,8 @@ class AdviceIn(BaseModel):
     radiator_position: RadiatorPosition | None = None
     workload: Workload | None = None
     monitor_w: int | None = Field(default=None, ge=0, le=1000)
-    ups_power_factor: float = Field(default=0.6, gt=0, le=1)  # = DEFAULT_UPS_POWER_FACTOR
-    ups_runtime_margin: float = Field(default=1.25, ge=1, le=3)  # = DEFAULT_UPS_RUNTIME_MARGIN
+    ups_power_factor: float = Field(default=DEFAULT_UPS_POWER_FACTOR, gt=0, le=1)
+    ups_runtime_margin: float = Field(default=DEFAULT_UPS_RUNTIME_MARGIN, ge=1, le=3)
 
 
 class SetupAdvice(BaseModel):

@@ -8,9 +8,7 @@ from app.schemas.analysis import RadiatorPosition, Verdict
 from app.schemas.parts import Category, CoolerType
 
 
-def airflow_checklist(
-    build: Build, radiator_position: RadiatorPosition | None = None
-) -> list[ChecklistItem]:
+def airflow_checklist(build: Build) -> list[ChecklistItem]:
     case, cooler = one(build, Category.CASE), one(build, Category.COOLER)
     if case is None:
         return [
@@ -27,7 +25,7 @@ def airflow_checklist(
     elif cooler.specs.cooler_type is CoolerType.AIR:
         items.append(air_cooler_clearance(case.specs, cooler.specs))
     else:
-        items.extend(radiator_items(case.specs, cooler.specs, radiator_position))
+        items.extend(radiator_items(case.specs, cooler.specs, build.radiator_position))
 
     fans = case.specs.included_fans_summary
     items.append(

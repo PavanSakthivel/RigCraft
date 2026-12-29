@@ -1,6 +1,7 @@
 """The setup advisor: PSU and UPS sizing, airflow checklist, workload guide, presets."""
 
 import pytest
+from pydantic import ValidationError
 
 from app.advisor.airflow import airflow_checklist
 from app.advisor.presets import available_presets, load_presets
@@ -9,6 +10,7 @@ from app.advisor.workload import workload_guide
 from app.catalog import load_catalog
 from app.rules import CHECKS
 from app.rules.engine import Build, run_checks
+from app.schemas.advisor import PowerAdvice, Preset
 from app.schemas.analysis import RadiatorPosition, Verdict
 from app.schemas.builds import Workload
 from app.schemas.parts import Category, PartRecord, SpecStatus
@@ -85,9 +87,11 @@ def test_psu_size_needs_a_cpu_and_a_gpu():
 def test_12v2x6_card_on_a_psu_without_the_cable_gets_an_adapter_note():
     gpu = part("gpu", power_connector_type="12v2x6")
 
+    no_psu = size_psu(Build([part("cpu"), gpu]))
     without = size_psu(Build([part("cpu"), gpu, part("psu", has_native_12v2x6=False)]))
     native = size_psu(Build([part("cpu"), gpu, part("psu")]))
 
+    assert len(no_psu.notes) == 1 and "native 12V-2x6 cable" in no_psu.notes[0]
     assert len(without.notes) == 1 and "adapter" in without.notes[0]
     assert native.notes == []
 
@@ -113,6 +117,17 @@ def test_ups_settings_can_be_changed_and_are_shown():
 
     assert ups.min_va == 810  # 378 / 0.7 x 1.5
     assert (ups.power_factor, ups.runtime_margin) == (0.7, 1.5)
+
+
+def test_ups_rounding_avoids_binary_float_off_by_one():
+    """300 / 0.6 x 1.2 is exactly 600, and 100 x 1.1 is exactly 110 (float gives .0000000000001)."""
+    power_300 = PowerAdvice(verdict=Verdict.PASS, message="ok", steady_high_w=300)
+    ups_va = size_ups(power_300, monitor_w=0, power_factor=0.6, runtime_margin=1.2)
+    assert ups_va.min_va == 600
+
+    power_100 = PowerAdvice(verdict=Verdict.PASS, message="ok", steady_high_w=100)
+    ups_w = size_ups(power_100, monitor_w=0, power_factor=0.6, runtime_margin=1.1)
+    assert ups_w.min_w == 110
 
 
 def test_ups_without_monitor_watts_asks_for_them_instead_of_guessing():
@@ -196,7 +211,7 @@ def test_aio_without_a_position_lists_where_it_fits():
 
 
 def test_aio_at_a_mount_that_is_too_small_is_an_error_and_says_where_it_fits():
-    items = topics(airflow_checklist(Build([part("case"), aio()]), RadiatorPosition.TOP))
+    items = topics(airflow_checklist(Build([part("case"), aio()], RadiatorPosition.TOP)))
 
     assert items["Radiator mount"].verdict is Verdict.ERROR
     assert "it fits at the front" in items["Radiator mount"].message
@@ -211,7 +226,7 @@ def test_aio_that_fits_nowhere_is_an_error():
 def test_radiator_thickness_unknown_when_the_case_limit_is_unpublished():
     cooler = aio(radiator_thickness_mm=27, fan_thickness_mm=25)
 
-    items = topics(airflow_checklist(Build([part("case"), cooler]), RadiatorPosition.FRONT))
+    items = topics(airflow_checklist(Build([part("case"), cooler], RadiatorPosition.FRONT)))
 
     assert items["Radiator mount"].verdict is Verdict.PASS
     assert items["Radiator thickness"].verdict is Verdict.UNKNOWN
@@ -223,7 +238,7 @@ def test_radiator_thickness_against_a_published_limit(limit, verdict):
     case = part("case", front_rad_max_thickness_mm=limit)
     cooler = aio(radiator_thickness_mm=27, fan_thickness_mm=25)
 
-    items = topics(airflow_checklist(Build([case, cooler]), RadiatorPosition.FRONT))
+    items = topics(airflow_checklist(Build([case, cooler], RadiatorPosition.FRONT)))
 
     assert items["Radiator thickness"].verdict is verdict
     assert "= 52 mm" in items["Radiator thickness"].message
@@ -357,3 +372,34 @@ def test_one_unverified_part_hides_the_preset_and_is_named():
     [hidden] = available_presets([preset], statuses).hidden
 
     assert hidden.unverified_parts == [preset.part_slugs[0]]
+
+
+def test_preset_validation_and_unverified_deduplication():
+    with pytest.raises(ValidationError):
+        Preset(
+            slug="empty",
+            name="Empty",
+            workload=Workload.GAMING_1080P,
+            description="No parts",
+            part_slugs=[],
+        )
+
+    dup = Preset(
+        slug="two-drives",
+        name="Two drives",
+        workload=Workload.GAMING_1080P,
+        description="Two identical SSDs",
+        part_slugs=["ssd-a", "ssd-a"],
+    )
+    [hidden] = available_presets([dup], {"ssd-a": SpecStatus.UNVERIFIED}).hidden
+    assert hidden.unverified_parts == ["ssd-a"]
+
+
+def test_lancool_216_preset_passes_top_radiator_thickness():
+    preset = next(p for p in PRESETS if p.slug == "am5-1080p-high-refresh-aio")
+    build = Build([CATALOG[s] for s in preset.part_slugs], preset.radiator_position)
+
+    items = topics(airflow_checklist(build))
+
+    assert items["Radiator thickness"].verdict is Verdict.PASS
+    assert "= 52 mm, within the 63 mm top limit." in items["Radiator thickness"].message

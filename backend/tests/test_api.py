@@ -406,3 +406,51 @@ def test_presets_show_once_the_database_says_their_parts_are_verified(client, en
     data = client.get("/presets").json()
 
     assert preset.slug in [p["slug"] for p in data["presets"]]
+
+
+def test_presets_stay_hidden_when_parts_exist_in_db_as_unverified(client, engine):
+    from app.advisor.presets import load_presets
+    from app.models import Part
+
+    preset = load_presets()[0]
+    with Session(engine) as session, session.begin():
+        session.add_all(
+            Part(
+                slug=slug,
+                category="cpu",
+                brand="x",
+                model=slug,
+                spec_status="unverified",
+                spec_source_url="https://example.com",
+                specs={},
+            )
+            for slug in preset.part_slugs
+        )
+
+    data = client.get("/presets").json()
+
+    assert preset.slug not in [p["slug"] for p in data["presets"]]
+    [hidden] = [h for h in data["hidden"] if h["slug"] == preset.slug]
+    assert hidden["unverified_parts"] == preset.part_slugs
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"part_slugs": ["test-gpu", "no-such-slug"]},
+        {"part_slugs": ["test-gpu", "test-gpu-2"]},
+    ],
+    ids=["unknown-slug", "duplicate-gpu"],
+)
+def test_advise_rejects_unknown_or_duplicate_parts(client, body):
+    assert client.post("/advise", json=body).status_code == 422
+
+
+@pytest.mark.parametrize(
+    "query",
+    ["monitor_w=-1", "ups_power_factor=0", "ups_runtime_margin=0.5"],
+)
+def test_saved_build_advice_rejects_impossible_query_settings(client, query):
+    slug = client.post("/builds", json={"part_slugs": AIRLESS_BUILD}).json()["slug"]
+
+    assert client.get(f"/builds/{slug}/advise?{query}").status_code == 422

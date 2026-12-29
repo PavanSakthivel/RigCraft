@@ -5,7 +5,6 @@ from app.advisor.sizing import size_psu, size_ups
 from app.advisor.workload import workload_guide
 from app.rules.engine import Build
 from app.schemas.advisor import SetupAdvice
-from app.schemas.analysis import RadiatorPosition
 from app.schemas.builds import Workload
 
 
@@ -17,10 +16,9 @@ def advise(
     ups_runtime_margin: float,
 ) -> SetupAdvice:
     power = size_psu(build)
-    position: RadiatorPosition | None = build.radiator_position
     return SetupAdvice(
         power=power,
         ups=size_ups(power, monitor_w, ups_power_factor, ups_runtime_margin),
-        airflow=airflow_checklist(build, position),
+        airflow=airflow_checklist(build),
         workload=workload_guide(build, workload),
     )

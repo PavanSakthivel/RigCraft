@@ -4,17 +4,20 @@ UPS formula from the plan: VA_min = (P_steady + P_monitor) / PF_UPS x runtime ma
 """
 
 import math
+from decimal import Decimal
 
-from app.advisor.power import HEADROOM, PSU_STEP_W, estimate_load, round_up
+from app.advisor.power import (
+    DEFAULT_UPS_POWER_FACTOR,
+    DEFAULT_UPS_RUNTIME_MARGIN,
+    HEADROOM,
+    PSU_STEP_W,
+    estimate_load,
+    round_up,
+)
 from app.rules.engine import Build
 from app.schemas.advisor import PowerAdvice, UpsAdvice
 from app.schemas.analysis import Verdict
 from app.schemas.parts import AtxVersion, Category, GpuPowerConnector
-
-# Typical of budget UPS units; the user can change it.
-DEFAULT_UPS_POWER_FACTOR = 0.6
-# Extra room so the UPS isn't run at its limit; RigCraft's rule of thumb, adjustable.
-DEFAULT_UPS_RUNTIME_MARGIN = 1.25
 
 
 def one(build: Build, category: Category):
@@ -56,7 +59,12 @@ def size_psu(build: Build) -> PowerAdvice:
     notes = []
     psu = one(build, Category.PSU)
     needs_12v2x6 = gpu.specs.power_connector_type is GpuPowerConnector.TWELVE_V_2X6
-    if psu is not None and needs_12v2x6 and not psu.specs.has_native_12v2x6:
+    if needs_12v2x6 and psu is None:
+        notes.append(
+            "The graphics card uses a 12V-2x6 connector; choose an ATX 3.0/3.1 PSU with a "
+            "native 12V-2x6 cable to avoid using an adapter."
+        )
+    elif psu is not None and needs_12v2x6 and not psu.specs.has_native_12v2x6:
         notes.append(
             "The graphics card uses a 12V-2x6 connector and this PSU has no native cable, "
             "so it needs an adapter: seat it fully and don't bend the cable near the plug."
@@ -98,8 +106,11 @@ def size_ups(
         )
 
     load = power.steady_high_w + monitor_w
-    min_va = math.ceil(load / power_factor * runtime_margin)
-    min_w = math.ceil(load * runtime_margin)
+    load_d = Decimal(load)
+    pf_d = Decimal(str(power_factor))
+    margin_d = Decimal(str(runtime_margin))
+    min_va = math.ceil(load_d / pf_d * margin_d)
+    min_w = math.ceil(load_d * margin_d)
     return UpsAdvice(
         verdict=Verdict.PASS,
         message=f"A pure sine wave UPS rated at least {min_va} VA and {min_w} W.",

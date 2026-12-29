@@ -6,12 +6,13 @@ from fastapi import APIRouter, Query
 from sqlalchemy import select
 
 from app.advisor import advise
+from app.advisor.power import DEFAULT_UPS_POWER_FACTOR, DEFAULT_UPS_RUNTIME_MARGIN
 from app.advisor.presets import available_presets, load_presets
-from app.advisor.sizing import DEFAULT_UPS_POWER_FACTOR, DEFAULT_UPS_RUNTIME_MARGIN
 from app.api.builds import engine_build, find_parts, get_saved
 from app.db import DbSession
 from app.models import Part
 from app.schemas.advisor import AdviceIn, PresetList, SetupAdvice
+from app.schemas.builds import Workload
 
 router = APIRouter(tags=["advisor"])
 
@@ -34,7 +35,8 @@ def advise_saved_build(
 ) -> SetupAdvice:
     saved = get_saved(db, slug)
     build = engine_build([item.part for item in saved.parts], saved.radiator_position)
-    return advise(build, saved.workload, monitor_w, ups_power_factor, ups_runtime_margin)
+    workload = Workload(saved.workload) if saved.workload else None
+    return advise(build, workload, monitor_w, ups_power_factor, ups_runtime_margin)
 
 
 @router.get("/presets")

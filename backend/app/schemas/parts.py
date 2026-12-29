@@ -155,8 +155,8 @@ class CaseSpecs(Spec):
     top_radiator_sizes_mm: list[RadiatorSize]
     max_gpu_length_with_front_rad_mm: PositiveFloat | None = None
     max_gpu_length_includes_front_fans: bool | None = None
-    front_rad_max_thickness_mm: PositiveFloat | None = None
-    top_rad_max_thickness_mm: PositiveFloat | None = None
+    front_rad_max_thickness_mm: PositiveFloat | None = None  # radiator + fans combined
+    top_rad_max_thickness_mm: PositiveFloat | None = None  # radiator + fans combined
     included_fans_summary: str | None = None
 
 
