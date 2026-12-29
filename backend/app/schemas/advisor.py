@@ -1,6 +1,6 @@
 """What the setup advisor sends back. Every number comes with the sum that produced it."""
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.schemas.analysis import RadiatorPosition, Verdict
 from app.schemas.builds import Workload
@@ -102,3 +102,24 @@ class PresetList(BaseModel):
         "Not available yet: preset totals will come from real price snapshots, with their "
         "date, once the price tracker is running."
     )
+
+
+class AdviceIn(BaseModel):
+    """Parts by slug plus the advisor's own inputs. Nothing here has a guessed default
+    except the two UPS settings, and those are shown back with the result."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    part_slugs: list[str] = Field(min_length=1, max_length=20)
+    radiator_position: RadiatorPosition | None = None
+    workload: Workload | None = None
+    monitor_w: int | None = Field(default=None, ge=0, le=1000)
+    ups_power_factor: float = Field(default=0.6, gt=0, le=1)  # = DEFAULT_UPS_POWER_FACTOR
+    ups_runtime_margin: float = Field(default=1.25, ge=1, le=3)  # = DEFAULT_UPS_RUNTIME_MARGIN
+
+
+class SetupAdvice(BaseModel):
+    power: PowerAdvice
+    ups: UpsAdvice
+    airflow: list[ChecklistItem]
+    workload: WorkloadGuide

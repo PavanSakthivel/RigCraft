@@ -331,3 +331,78 @@ def test_cors_preflight_allows_configured_origin_and_blocks_others(client):
         headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "GET"},
     )
     assert "access-control-allow-origin" not in blocked.headers
+
+
+# Setup advisor ------------------------------------------------------------------------
+
+AIRLESS_BUILD = [slug for slug in FULL_BUILD if slug != "test-cooler"]
+
+
+def test_advise_returns_every_section_with_its_method(client):
+    body = {"part_slugs": AIRLESS_BUILD + ["test-aio"], "radiator_position": "front"}
+    advice = client.post("/advise", json=body | {"workload": "gaming_1440p", "monitor_w": 40})
+
+    assert advice.status_code == 200
+    data = advice.json()
+    assert data["power"]["verdict"] == "pass" and data["power"]["method"]
+    assert data["ups"]["verdict"] == "pass" and "40 W monitor" in data["ups"]["method"]
+    assert {item["topic"] for item in data["airflow"]} >= {"Radiator mount", "Included fans"}
+    assert data["workload"]["workload"] == "1440p gaming"
+
+
+def test_advise_without_monitor_watts_leaves_the_ups_unknown(client):
+    data = client.post("/advise", json={"part_slugs": AIRLESS_BUILD}).json()
+
+    assert data["ups"]["verdict"] == "unknown"
+    assert data["ups"]["missing_inputs"] == ["monitor_w"]
+    assert data["workload"]["message"] == "Choose what the PC is mainly for."
+
+
+@pytest.mark.parametrize(
+    "extra", [{"ups_power_factor": 0}, {"ups_runtime_margin": 0.5}, {"monitor_w": -1}]
+)
+def test_advise_rejects_impossible_settings(client, extra):
+    assert client.post("/advise", json={"part_slugs": AIRLESS_BUILD} | extra).status_code == 422
+
+
+def test_saved_build_advice_uses_its_workload_and_query_settings(client):
+    body = {"part_slugs": AIRLESS_BUILD, "workload": "gaming_4k"}
+    slug = client.post("/builds", json=body).json()["slug"]
+
+    data = client.get(f"/builds/{slug}/advise?monitor_w=30&ups_runtime_margin=1.5").json()
+
+    assert data["workload"]["workload"] == "4K gaming"
+    assert data["ups"]["runtime_margin"] == 1.5
+    assert client.get("/builds/nope/advise").status_code == 404
+
+
+def test_presets_are_hidden_while_their_parts_are_unverified(client):
+    data = client.get("/presets").json()
+
+    assert data["presets"] == []
+    assert data["hidden"] and "Not available yet" in data["pricing"]
+
+
+def test_presets_show_once_the_database_says_their_parts_are_verified(client, engine):
+    """The database stores spec_status as a plain string, so compare by value."""
+    from app.advisor.presets import load_presets
+    from app.models import Part
+
+    preset = load_presets()[0]
+    with Session(engine) as session, session.begin():
+        session.add_all(
+            Part(
+                slug=slug,
+                category="cpu",
+                brand="x",
+                model=slug,
+                spec_status="verified",
+                spec_source_url="https://example.com",
+                specs={},
+            )
+            for slug in preset.part_slugs
+        )
+
+    data = client.get("/presets").json()
+
+    assert preset.slug in [p["slug"] for p in data["presets"]]
