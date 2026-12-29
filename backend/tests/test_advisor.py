@@ -4,8 +4,10 @@ import pytest
 
 from app.advisor.airflow import airflow_checklist
 from app.advisor.sizing import size_psu, size_ups
+from app.advisor.workload import workload_guide
 from app.rules.engine import Build
 from app.schemas.analysis import RadiatorPosition, Verdict
+from app.schemas.builds import Workload
 from app.schemas.parts import Category, PartRecord
 
 FILLER = {
@@ -237,3 +239,64 @@ def test_fan_balance_is_unknown_and_points_to_the_manual():
 
     assert items["Intake and exhaust balance"].verdict is Verdict.UNKNOWN
     assert "https://example.com/manual" in items["Intake and exhaust balance"].message
+
+
+# Workload guide -----------------------------------------------------------------------
+
+FILLER |= {"ram": {"memory_type": "ddr5", "modules_count": 2, "capacity_gb": 32, "speed_mts": 6000}}
+
+
+def lines(guide):
+    return {line.what: line for line in guide.lines}
+
+
+def test_guide_for_1080p_with_a_mid_build_meets_every_minimum():
+    guide = workload_guide(Build([part("cpu"), part("gpu"), part("ram")]), Workload.GAMING_1080P)
+
+    assert guide.workload == "1080p gaming"
+    assert all(line.verdict is Verdict.PASS for line in guide.lines)
+    assert guide.balance is None
+    assert "Rough guide" in guide.label
+
+
+def test_below_a_rough_minimum_is_a_warning_with_both_numbers():
+    guide = workload_guide(Build([part("cpu"), part("gpu"), part("ram")]), Workload.GAMING_4K)
+
+    gpu = lines(guide)["GPU tier"]
+    assert gpu.verdict is Verdict.WARNING
+    assert (gpu.have, gpu.rough_minimum) == (2, 4)
+    assert gpu.message == "2, below the rough minimum of 4."
+
+
+def test_missing_parts_are_unknown_not_below():
+    guide = workload_guide(Build([part("cpu")]), Workload.LOCAL_AI)
+
+    assert lines(guide)["CPU tier"].verdict is Verdict.PASS
+    assert lines(guide)["VRAM"].verdict is Verdict.UNKNOWN
+    assert lines(guide)["RAM"].message == "Choose a RAM kit."
+
+
+@pytest.mark.parametrize(
+    ("cpu_tier", "gpu_tier", "says"),
+    [(1, 3, "CPU is well below"), (4, 2, "graphics card is well below"), (2, 3, None)],
+)
+def test_balance_note_only_for_a_big_tier_gap(cpu_tier, gpu_tier, says):
+    build = Build([part("cpu", performance_tier=cpu_tier), part("gpu", performance_tier=gpu_tier)])
+
+    guide = workload_guide(build, Workload.GAMING_1440P)
+
+    assert (guide.balance is None) if says is None else (says in guide.balance)
+
+
+def test_no_workload_chosen_asks_for_one():
+    guide = workload_guide(Build([part("cpu")]), None)
+
+    assert guide.lines == []
+    assert guide.message == "Choose what the PC is mainly for."
+
+
+def test_every_workload_has_minimums_and_no_percentages_anywhere():
+    for workload in Workload:
+        guide = workload_guide(Build([part("cpu"), part("gpu"), part("ram")]), workload)
+        text = " ".join([guide.label, guide.balance or ""] + [x.message for x in guide.lines])
+        assert "%" not in text and "fps" not in text.lower()

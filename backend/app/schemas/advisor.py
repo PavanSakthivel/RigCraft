@@ -47,3 +47,29 @@ class ChecklistItem(BaseModel):
     message: str
     fields_used: list[str] = []
     missing_fields: list[str] = []
+
+
+class GuideLine(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    what: str  # "GPU tier", "VRAM"...
+    have: int | None
+    rough_minimum: int
+    verdict: Verdict  # pass, warning (below the rough minimum) or unknown (part missing)
+    message: str
+
+
+class WorkloadGuide(BaseModel):
+    workload: str | None
+    label: str = (
+        "Rough guide only: RigCraft's rule of thumb from the parts' tiers and memory sizes. "
+        "Check independent benchmark reviews before buying."
+    )
+    lines: list[GuideLine] = []
+    balance: str | None = None
+    reviews: list[str] = [
+        "https://www.techpowerup.com/review/",
+        "https://gamersnexus.net/",
+        "https://www.youtube.com/@Hardwareunboxed",
+    ]
+    message: str | None = None
