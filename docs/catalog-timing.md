@@ -29,12 +29,13 @@ are left out, never guessed.
 | corsair-cx650 | batched | first URL tried was the CX750 page |
 | lian-li-a3-matx | batched | manual is on Google Drive and couldn't be opened; no front radiator mount listed; included fans not published |
 
-**Total for the 14 parts above (2026-12-29): about 10 minutes, so under a minute each.**
+| amd-ryzen-5-7600 | not timed | amd.com timed out here; values read through the project assistant's cloud fetch. PPT not published |
+**Total for the 14 parts before the Ryzen (2026-12-29): about 10 minutes, so under a minute each.**
 Almost all of it was waiting for pages, read several at a time.
 
 ## Sites that couldn't be read automatically
 
-AMD (amd.com timed out three times, so the Ryzen 5 7600 is not in yet), Kingston (403),
+AMD (amd.com timed out three times; the Ryzen 5 7600 was then read through a cloud fetch), Kingston (403),
 Crucial (request rejected), Noctua (429), MSI (403) and Western Digital (404 on the
 SN7100 page). None of these are a problem in a normal browser.
 
