@@ -10,7 +10,7 @@ import pytest
 from app.rules import CHECKS
 from app.rules.engine import Build, run_check, run_checks
 from app.schemas.analysis import RadiatorPosition, SkippedCheck, Verdict
-from app.schemas.parts import PartRecord
+from app.schemas.parts import Category, PartRecord
 
 FILLER = {
     "cpu": {
@@ -385,3 +385,197 @@ def test_psu_wattage_says_so_when_it_falls_back_to_tdp():
 
     assert "105 W CPU (TDP, no turbo figure published)" in result.math
     assert result.missing_fields == ["cpu.max_turbo_power_w"]
+
+
+@pytest.mark.parametrize(
+    ("cpu_socket", "board_socket", "verdict"),
+    [
+        ("AM4", "AM5", Verdict.ERROR),
+        ("LGA1700", "LGA1851", Verdict.ERROR),
+        ("am5", "AM5", Verdict.PASS),
+    ],
+)
+def test_cpu_socket_matching_and_normalisation(cpu_socket, board_socket, verdict):
+    result = run(
+        "cpu-socket",
+        part("cpu", socket=cpu_socket),
+        part("motherboard", socket=board_socket),
+    )
+
+    assert result.verdict is verdict
+
+
+def test_memory_type_ddr4_pass():
+    result = run(
+        "memory-type",
+        part("ram", memory_type="ddr4"),
+        part("motherboard", memory_type="ddr4"),
+    )
+
+    assert result.verdict is Verdict.PASS
+    assert "both DDR4" in result.message
+
+
+def test_board_form_factor_supported_and_unsupported():
+    pass_result = run(
+        "board-form-factor",
+        part("motherboard", form_factor="micro_atx"),
+        part("case", supported_form_factors=["atx", "micro_atx"]),
+    )
+    assert pass_result.verdict is Verdict.PASS
+
+    err_result = run(
+        "board-form-factor",
+        part("motherboard", form_factor="mini_itx"),
+        part("case", supported_form_factors=["atx", "micro_atx"]),
+    )
+    assert err_result.verdict is Verdict.ERROR
+    assert "ATX, micro-ATX" in err_result.message
+
+
+@pytest.mark.parametrize(
+    ("check_id", "part_cat", "part_field", "case_field", "limit"),
+    [
+        ("gpu-length", "gpu", "length_mm", "max_gpu_length_mm", 350),
+        ("cooler-height", "cooler", "height_mm", "max_cooler_height_mm", 170),
+        ("psu-length", "psu", "length_mm", "max_psu_length_mm", 200),
+    ],
+)
+@pytest.mark.parametrize("delta", [-1, 0, 0.5], ids=["under", "exact", "over-0.5"])
+def test_limit_boundaries(check_id, part_cat, part_field, case_field, limit, delta):
+    result = run(
+        check_id,
+        part(part_cat, **{part_field: limit + delta}),
+        part("case", **{case_field: limit}),
+    )
+
+    if delta <= 0:
+        assert result.verdict is Verdict.PASS
+    else:
+        assert result.verdict is Verdict.ERROR
+        assert "0.5 mm too big" in result.message
+
+
+def test_radiator_size_additional_cases():
+    assert (
+        run("radiator-size", aio(radiator_size_mm=240), part("case"), position=TOP).verdict
+        is Verdict.PASS
+    )
+    assert (
+        run("radiator-size", aio(radiator_size_mm=360), part("case"), position=FRONT).verdict
+        is Verdict.PASS
+    )
+
+    too_big = run("radiator-size", aio(radiator_size_mm=420), part("case"), position=FRONT)
+    assert too_big.verdict is Verdict.ERROR
+    assert "only takes 240, 280, 360 mm" in too_big.message
+
+    no_front = run(
+        "radiator-size",
+        aio(radiator_size_mm=240),
+        part("case", front_radiator_sizes_mm=[]),
+        position=FRONT,
+    )
+    assert no_front.verdict is Verdict.ERROR
+    assert "no radiator at the front" in no_front.message
+
+
+def test_gpu_length_front_radiator_edge_cases():
+    skipped = run("gpu-length-front-radiator", part("gpu"), part("case"), aio(), position=TOP)
+    assert isinstance(skipped, SkippedCheck)
+
+    no_pos = run("gpu-length-front-radiator", part("gpu"), part("case"), aio(), position=None)
+    assert no_pos.verdict is Verdict.UNKNOWN
+    assert no_pos.missing_choices == ["build.radiator_position"]
+    assert "build.radiator_position" not in no_pos.missing_fields
+
+    published_wins = run(
+        "gpu-length-front-radiator",
+        part("gpu", length_mm=290),
+        part("case", max_gpu_length_with_front_rad_mm=300),
+        aio(radiator_thickness_mm=30, fan_thickness_mm=25),
+        position=FRONT,
+    )
+    assert published_wins.verdict is Verdict.PASS
+    assert published_wins.math == "290 mm graphics card vs 300 mm limit"
+
+    fans_included = run(
+        "gpu-length-front-radiator",
+        part("gpu", length_mm=300),
+        part("case", max_gpu_length_includes_front_fans=True),
+        aio(radiator_thickness_mm=30),
+        position=FRONT,
+    )
+    assert fans_included.verdict is Verdict.WARNING
+    assert "= 320 mm" in fans_included.math
+
+    missing_fan_thickness = run(
+        "gpu-length-front-radiator",
+        part("gpu", length_mm=290),
+        part("case"),
+        aio(radiator_thickness_mm=30),
+        position=FRONT,
+    )
+    assert missing_fan_thickness.verdict is Verdict.UNKNOWN
+
+    exact_estimate = run(
+        "gpu-length-front-radiator",
+        part("gpu", length_mm=295),
+        part("case"),
+        aio(radiator_thickness_mm=30, fan_thickness_mm=25),
+        position=FRONT,
+    )
+    assert exact_estimate.verdict is Verdict.WARNING
+    assert "should fit" in exact_estimate.message
+
+
+def test_psu_wattage_additional_cases():
+    no_turbo = run(
+        "psu-wattage",
+        part("cpu", tdp_w=65),
+        part("gpu", tbp_w=300),
+        part("psu"),
+    )
+    assert "= 425-445 W steady" in no_turbo.math
+
+    atx30_pass = run(
+        "psu-wattage",
+        part("cpu", tdp_w=65, max_turbo_power_w=100),
+        part("gpu", tbp_w=300),
+        part("psu", wattage_w=576, atx_version="3.0"),
+    )
+    assert atx30_pass.verdict is Verdict.PASS
+
+    atx30_warn = run(
+        "psu-wattage",
+        part("cpu", tdp_w=65, max_turbo_power_w=100),
+        part("gpu", tbp_w=300),
+        part("psu", wattage_w=575, atx_version="3.0"),
+    )
+    assert atx30_warn.verdict is Verdict.WARNING
+
+    missing_gpu = run("psu-wattage", part("cpu"), part("psu"))
+    assert missing_gpu.verdict is Verdict.UNKNOWN
+    assert missing_gpu.missing_parts == [Category.GPU]
+
+    full = run("psu-wattage", part("cpu"), part("gpu"), part("psu"))
+    assert [link.slug for link in full.links] == ["example-cpu", "example-gpu", "example-psu"]
+
+
+def test_empty_build_returns_all_unknown():
+    report = run_checks(Build([]), CHECKS)
+
+    assert len(report.results) == 9
+    assert all(r.verdict is Verdict.UNKNOWN for r in report.results)
+    assert report.compatible is False
+    assert report.not_applicable == []
+
+
+def test_applies_if_skips_even_when_other_parts_are_missing():
+    assert isinstance(run("cooler-height", aio()), SkippedCheck)
+    assert isinstance(run("radiator-size", part("cooler")), SkippedCheck)
+    assert isinstance(run("gpu-length-front-radiator", aio(), position=TOP), SkippedCheck)
+
+    front_missing = run("gpu-length-front-radiator", aio(), position=FRONT)
+    assert front_missing.verdict is Verdict.UNKNOWN
+    assert front_missing.missing_parts == [Category.GPU, Category.CASE]

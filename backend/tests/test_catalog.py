@@ -139,3 +139,145 @@ def test_file_name_must_match_slug(tmp_path):
 
 def test_real_catalog_is_valid():
     load_catalog()
+
+
+def test_empty_directory_returns_empty_list(tmp_path):
+    assert load_catalog(tmp_path) == []
+
+
+def test_empty_yaml_file_is_rejected(tmp_path):
+    folder = tmp_path / "gpu"
+    folder.mkdir()
+    (folder / "empty.yaml").write_text("", encoding="utf-8")
+
+    assert "file: Input should be a valid dictionary" in problems_for(tmp_path)
+
+
+def test_invalid_yaml_syntax_is_rejected(tmp_path):
+    folder = tmp_path / "gpu"
+    folder.mkdir()
+    (folder / "broken.yaml").write_text("slug: [unclosed", encoding="utf-8")
+
+    assert "not valid YAML" in problems_for(tmp_path)
+
+
+def test_non_utf8_yaml_file_is_rejected(tmp_path):
+    folder = tmp_path / "gpu"
+    folder.mkdir()
+    (folder / "bad-bytes.yaml").write_bytes(b"slug: \xff\xfe")
+
+    assert "not valid UTF-8" in problems_for(tmp_path)
+
+
+def test_folder_must_match_category(tmp_path):
+    folder = tmp_path / "case"
+    folder.mkdir()
+    (folder / "example-gpu.yaml").write_text(yaml.safe_dump(example_gpu()), encoding="utf-8")
+
+    assert "folder must match category 'gpu'" in problems_for(tmp_path)
+
+
+def test_duplicate_slug_is_rejected(tmp_path):
+    write_part(tmp_path, example_gpu())
+    case_folder = tmp_path / "case"
+    case_folder.mkdir()
+    (case_folder / "example-gpu.yaml").write_text(yaml.safe_dump(example_gpu()), encoding="utf-8")
+
+    assert "already used by" in problems_for(tmp_path)
+
+
+def test_multiple_broken_files_are_reported_together(tmp_path):
+    write_part(tmp_path, example_gpu(slug="Bad_Slug"), filename="bad-one")
+    write_part(tmp_path, example_gpu(spec_source_url="not-a-url"), filename="bad-two")
+
+    problems = problems_for(tmp_path)
+
+    assert "bad-one.yaml" in problems
+    assert "bad-two.yaml" in problems
+
+
+@pytest.mark.parametrize(
+    ("part", "expected"),
+    [
+        (example_gpu(slug="Bad_Slug"), "slug"),
+        (example_gpu(category="monitor"), "category"),
+        (example_gpu(spec_source_url="not-a-url"), "spec_source_url"),
+        (
+            example_gpu(
+                specs=example_gpu()["specs"] | {"performance_tier": 6},
+            ),
+            "performance_tier",
+        ),
+        (
+            example_gpu(
+                specs=example_gpu()["specs"] | {"length_mm": -1},
+            ),
+            "length_mm",
+        ),
+        (
+            {
+                "slug": "example-board",
+                "category": "motherboard",
+                "brand": "Example",
+                "model": "Board",
+                "spec_source_url": "https://example.com/board",
+                "spec_status": "unverified",
+                "specs": {
+                    "socket": "AM5",
+                    "chipset": "B650",
+                    "form_factor": "atx",
+                    "memory_type": "ddr5",
+                    "ram_slots": 4,
+                    "m2_slots": 2,
+                },
+            },
+            "motherboard parts need manual_url",
+        ),
+        (
+            {
+                "slug": "example-aio",
+                "category": "cooler",
+                "brand": "Example",
+                "model": "AIO",
+                "spec_source_url": "https://example.com/aio",
+                "manual_url": "https://example.com/aio.pdf",
+                "spec_status": "unverified",
+                "specs": {"cooler_type": "aio", "supported_sockets": ["AM5"]},
+            },
+            "AIO coolers need radiator size",
+        ),
+        (
+            {
+                "slug": "example-case",
+                "category": "case",
+                "brand": "Example",
+                "model": "Case",
+                "spec_source_url": "https://example.com/case",
+                "manual_url": "https://example.com/case.pdf",
+                "spec_status": "unverified",
+                "specs": {
+                    "supported_form_factors": ["atx"],
+                    "max_gpu_length_mm": 360,
+                    "max_cooler_height_mm": 165,
+                    "max_psu_length_mm": 180,
+                    "front_radiator_sizes_mm": [300],
+                    "top_radiator_sizes_mm": [],
+                },
+            },
+            "front_radiator_sizes_mm",
+        ),
+    ],
+)
+def test_invalid_records_are_rejected(tmp_path, part, expected):
+    write_part(tmp_path, part)
+
+    assert expected in problems_for(tmp_path)
+
+
+def test_verified_part_with_date_loads(tmp_path):
+    write_part(tmp_path, example_gpu(spec_status="verified", verified_at="2026-12-19"))
+
+    [part] = load_catalog(tmp_path)
+
+    assert part.spec_status == "verified"
+    assert str(part.verified_at) == "2026-12-19"

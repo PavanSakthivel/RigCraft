@@ -3,7 +3,7 @@
 import pytest
 
 from app.rules.engine import Build, Outcome, check, run_checks
-from app.schemas.analysis import Verdict
+from app.schemas.analysis import RadiatorPosition, Verdict
 from app.schemas.parts import CaseSpecs, Category, CoolerType, PartRecord
 
 SPECS = {
@@ -231,3 +231,125 @@ def test_report_counts_survive_conversion_to_json():
 
     assert data["counts"] == {"error": 0, "warning": 0, "unknown": 1, "pass": 0}
     assert data["compatible"] is False
+
+
+def test_build_allows_multiple_storage_and_handles_empty_lookups():
+    build = Build([part("storage", "drive-1"), part("storage", "drive-2")])
+    assert len(build.parts_in(Category.STORAGE)) == 2
+    assert Build([]).parts_in(Category.GPU) == []
+    assert Build([], RadiatorPosition.TOP).value("build.radiator_position") is RadiatorPosition.TOP
+
+
+@pytest.mark.parametrize(
+    ("options", "problem"),
+    [
+        ({"needs": ["gpu.length_mm"], "optional": ["case.no_such_spec"]}, "no spec"),
+        ({"needs": ["gpu.length_mm"], "applies_if": {"cooler.no_such": 1}}, "no spec"),
+    ],
+)
+def test_check_rejects_typos_in_optional_and_applies_if(options, problem):
+    with pytest.raises(ValueError, match=problem):
+        check(id="x", title="X", **options)(always_pass)
+
+
+def test_check_accepts_build_choice_in_applies_if():
+    item = check(
+        id="x",
+        title="X",
+        needs=["gpu.length_mm"],
+        applies_if={"build.radiator_position": RadiatorPosition.FRONT},
+    )(always_pass)
+
+    assert item.applies_if == {"build.radiator_position": RadiatorPosition.FRONT}
+
+
+def test_check_fields_deduplicates_preserving_applies_if_first():
+    item = check(
+        id="x",
+        title="X",
+        needs=["gpu.length_mm", "cooler.cooler_type"],
+        applies_if={"cooler.cooler_type": CoolerType.AIR},
+    )(always_pass)
+
+    assert item.fields == ["cooler.cooler_type", "gpu.length_mm"]
+
+
+def test_run_checks_preserves_order():
+    first = check(id="first", title="First", needs=["gpu.length_mm"])(always_pass)
+    second = check(id="second", title="Second", needs=["case.max_gpu_length_mm"])(always_pass)
+
+    report = run_checks(Build([part("gpu"), part("case")]), [second, first])
+
+    assert [r.check_id for r in report.results] == ["second", "first"]
+
+
+def test_build_choice_missing_vs_unpublished_spec():
+    choice_only = check(id="c", title="C", needs=["gpu.length_mm", "build.radiator_position"])(
+        must_not_run
+    )
+    res_choice = only_result(run_checks(Build([part("gpu")]), [choice_only]))
+    assert res_choice.verdict is Verdict.UNKNOWN
+    assert res_choice.message.startswith("Still to decide")
+    assert res_choice.missing_choices == ["build.radiator_position"]
+    assert res_choice.missing_fields == []
+
+    both = check(
+        id="b",
+        title="B",
+        needs=["case.front_rad_max_thickness_mm", "build.radiator_position"],
+    )(must_not_run)
+    res_both = only_result(run_checks(Build([part("case")]), [both]))
+    assert res_both.verdict is Verdict.UNKNOWN
+    assert res_both.message.startswith("Not published")
+
+
+def test_missing_parts_preserves_declared_order():
+    item = check(
+        id="m",
+        title="M",
+        needs=["gpu.length_mm", "case.max_gpu_length_mm", "cooler.height_mm"],
+    )(must_not_run)
+
+    result = only_result(run_checks(Build([]), [item]))
+
+    assert result.missing_parts == [Category.GPU, Category.CASE, Category.COOLER]
+
+
+def test_skipped_reason_includes_actual_value():
+    item = check(
+        id="s",
+        title="S",
+        needs=["cooler.radiator_size_mm"],
+        applies_if={"cooler.cooler_type": CoolerType.AIO},
+    )(must_not_run)
+
+    report = run_checks(Build([part("cooler")]), [item])
+
+    assert "here it is air" in report.not_applicable[0].reason
+
+
+def test_warning_blocks_compatible_and_empty_counts_are_zero():
+    warn = check(id="w", title="W", needs=["gpu.length_mm"])(
+        lambda _specs: Outcome(Verdict.WARNING, "careful")
+    )
+    assert run_checks(Build([part("gpu")]), [warn]).compatible is False
+    assert run_checks(Build([]), []).counts == {
+        Verdict.ERROR: 0,
+        Verdict.WARNING: 0,
+        Verdict.UNKNOWN: 0,
+        Verdict.PASS: 0,
+    }
+
+
+def test_applies_if_skips_when_other_needed_part_is_absent():
+    item = check(
+        id="s",
+        title="S",
+        needs=["case.max_cooler_height_mm"],
+        applies_if={"cooler.cooler_type": CoolerType.AIO},
+    )(must_not_run)
+
+    report = run_checks(Build([part("cooler")]), [item])
+
+    assert report.results == []
+    assert [s.check_id for s in report.not_applicable] == ["s"]

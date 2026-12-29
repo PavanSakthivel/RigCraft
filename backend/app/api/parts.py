@@ -11,7 +11,7 @@ router = APIRouter()
 
 @router.get("")
 def list_parts(db: DbSession, category: Category | None = None) -> list[PartOut]:
-    query = select(Part).order_by(Part.category, Part.brand, Part.model)
+    query = select(Part).order_by(Part.category, Part.brand, Part.model, Part.slug)
     if category is not None:
         query = query.where(Part.category == category.value)
     return [PartOut.model_validate(part) for part in db.scalars(query)]

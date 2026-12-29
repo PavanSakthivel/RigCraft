@@ -10,3 +10,4 @@ def test_health_returns_ok():
 
     assert response.status_code == 200
     assert response.json()["status"] == "ok"
+    assert response.json()["version"] == "0.1.0"
