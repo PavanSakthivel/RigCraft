@@ -12,18 +12,9 @@ more than its TDP, so two things get more cautious, and only for the Warning:
 - a Pass also needs the GPU maker's recommended PSU wattage.
 """
 
+from app.advisor.power import HEADROOM, estimate_load
 from app.rules.engine import Outcome, check
 from app.schemas.analysis import Verdict
-from app.schemas.parts import AtxVersion
-
-REST_OF_PC_W = (60, 80)
-
-# How much bigger than the steady load the PSU should be. RigCraft's own rule of thumb,
-# not a published limit: ATX 3.x units are designed to absorb GPU spikes, so they need less.
-HEADROOM = {AtxVersion.V2: 1.35, AtxVersion.V3_0: 1.2, AtxVersion.V3_1: 1.2}
-
-# CPU peak power as a multiple of TDP, used only when peak power isn't published.
-UNPUBLISHED_PEAK_FACTOR = 1.35
 
 
 @check(
@@ -39,28 +30,17 @@ UNPUBLISHED_PEAK_FACTOR = 1.35
     optional=["cpu.max_turbo_power_w"],
 )
 def psu_wattage(specs):
-    turbo, tdp = specs["cpu.max_turbo_power_w"], specs["cpu.tdp_w"]
-    gpu, psu = specs["gpu.tbp_w"], specs["psu.wattage_w"]
-    recommended = specs["gpu.recommended_psu_w"]
-
-    if turbo is None:
-        cpu_low, cpu_high = tdp, round(tdp * UNPUBLISHED_PEAK_FACTOR)
-        cpu_math = (
-            f"{cpu_low}-{cpu_high} W CPU (estimated from {tdp} W TDP; peak power not published)"
-        )
-    else:
-        cpu_low = cpu_high = turbo
-        cpu_math = f"{turbo} W CPU"
-    low = cpu_low + gpu + REST_OF_PC_W[0]
-    high = cpu_high + gpu + REST_OF_PC_W[1]
+    turbo = specs["cpu.max_turbo_power_w"]
+    psu, recommended = specs["psu.wattage_w"], specs["gpu.recommended_psu_w"]
+    load = estimate_load(specs["cpu.tdp_w"], turbo, specs["gpu.tbp_w"])
+    low, high = load.low_w, load.high_w
     headroom = HEADROOM[specs["psu.atx_version"]]
     wanted = round(high * headroom)
     # Without a published CPU ceiling, the GPU maker's recommendation is the safer floor.
-    target = wanted if turbo is not None else max(wanted, recommended)
+    target = wanted if load.peak_published else max(wanted, recommended)
 
     math = (
-        f"{cpu_math} + {gpu} W GPU + {REST_OF_PC_W[0]}-{REST_OF_PC_W[1]} W for the rest "
-        f"= {low}-{high} W steady; x {headroom:g} headroom = {wanted} W. "
+        f"{load.sum_text} steady; x {headroom:g} headroom = {wanted} W. "
         f"The GPU maker recommends {recommended} W."
     )
     if psu < low:
