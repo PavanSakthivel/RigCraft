@@ -1,0 +1,21 @@
+# Source: DeepCool CC560 V2 page (spec_source_url), read 2026-12-29 in a browser.
+# "Motherboard Support Mini-ITX / Micro-ATX / ATX"; "CPU Cooler Height Limit 165mm";
+# "GPU Length Limit 370mm"; "Power Supply Type ATX PS2 (maximum length: 170mm)".
+# Radiators: "Front: 120/140/240/280/360mm", "Top: 120/140/240mm", rear 120 mm.
+slug: deepcool-cc560-v2
+category: case
+brand: DeepCool
+model: CC560 V2
+spec_source_url: https://www.deepcool.com/products/Cases/CC560-V2-Mid-Tower-Airflow-Case/2023/17782.shtml
+manual_url: https://deepcool.com/download/pdf/CC560_V2.pdf
+spec_status: unverified
+verified_at:
+specs:
+  supported_form_factors: [atx, micro_atx, mini_itx]
+  max_gpu_length_mm: 370
+  max_cooler_height_mm: 165
+  max_psu_length_mm: 170
+  supported_psu_form_factors: [atx]
+  front_radiator_sizes_mm: [120, 140, 240, 280, 360]
+  top_radiator_sizes_mm: [120, 140, 240]
+  included_fans_summary: 3 x 120 mm LED front, 1 x 120 mm LED rear
