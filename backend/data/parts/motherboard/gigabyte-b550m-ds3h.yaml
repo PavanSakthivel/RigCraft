@@ -1,0 +1,17 @@
+# Source: GIGABYTE spec page for the B550M DS3H (spec_source_url), read 2026-12-29 in a browser.
+# "4 x DDR4 DIMM sockets"; "Micro ATX Form Factor"; M2A_CPU and M2B_SB. No sharing note on the page.
+slug: gigabyte-b550m-ds3h
+category: motherboard
+brand: GIGABYTE
+model: B550M DS3H
+spec_source_url: https://www.gigabyte.com/Motherboard/B550M-DS3H-rev-10-11-12-13/sp
+manual_url: https://www.gigabyte.com/Motherboard/B550M-DS3H-rev-10-11-12-13/support#support-manual
+spec_status: unverified
+verified_at:
+specs:
+  socket: AM4
+  chipset: B550
+  form_factor: micro_atx
+  memory_type: ddr4
+  ram_slots: 4
+  m2_slots: 2

@@ -1,0 +1,18 @@
+# Source: ASUS spec page for the TUF GAMING B550-PLUS WIFI II (spec_source_url), read 2026-12-29 in a browser.
+# "4 x DIMM, Max. 128GB, DDR4"; "ATX". The tech specs page names no socket; the product page says "AMD AM4 socket".
+slug: asus-tuf-gaming-b550-plus-wifi-ii
+category: motherboard
+brand: ASUS
+model: TUF GAMING B550-PLUS WIFI II
+spec_source_url: https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-b550-plus-wifi-ii/techspec/
+manual_url: https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-b550-plus-wifi-ii/helpdesk_manual/
+spec_status: unverified
+verified_at:
+specs:
+  socket: AM4
+  chipset: B550
+  form_factor: atx
+  memory_type: ddr4
+  ram_slots: 4
+  m2_slots: 2
+  m2_sata_sharing_notes: "M2_2 shares bandwidth with SATA6G_56. When M.2_2 is populated, SATA6G_56 will be disabled."

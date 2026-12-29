@@ -1,0 +1,18 @@
+# Source: ASRock spec page for the B550M Pro4 (spec_source_url), read 2026-12-29 in a browser.
+# "4 x DDR4 DIMM Slots"; "Micro ATX Form Factor". M2_1 and M2_2 take SSDs (the Key E socket is for Wi-Fi).
+slug: asrock-b550m-pro4
+category: motherboard
+brand: ASRock
+model: B550M Pro4
+spec_source_url: https://www.asrock.com/mb/AMD/B550M%20Pro4/index.asp#Specification
+manual_url: https://www.asrock.com/mb/AMD/B550M%20Pro4/index.asp#Manual
+spec_status: unverified
+verified_at:
+specs:
+  socket: AM4
+  chipset: B550
+  form_factor: micro_atx
+  memory_type: ddr4
+  ram_slots: 4
+  m2_slots: 2
+  m2_sata_sharing_notes: "M2_2 and SATA3_5_6 share lanes. If either one of them is in use, the other one will be disabled."

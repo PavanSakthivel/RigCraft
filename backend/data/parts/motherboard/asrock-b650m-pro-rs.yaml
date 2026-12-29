@@ -1,0 +1,17 @@
+# Source: ASRock spec page for the B650M Pro RS (spec_source_url), read 2026-12-29 in a browser.
+# "4 x DDR5 DIMMs"; "Micro ATX Form Factor"; M2_1, M2_2 and M2_3 (the Key E socket is for Wi-Fi). No sharing note on the page.
+slug: asrock-b650m-pro-rs
+category: motherboard
+brand: ASRock
+model: B650M Pro RS
+spec_source_url: https://www.asrock.com/mb/AMD/B650M%20Pro%20RS/index.asp#Specification
+manual_url: https://www.asrock.com/mb/AMD/B650M%20Pro%20RS/index.asp#Manual
+spec_status: unverified
+verified_at:
+specs:
+  socket: AM5
+  chipset: B650
+  form_factor: micro_atx
+  memory_type: ddr5
+  ram_slots: 4
+  m2_slots: 3
