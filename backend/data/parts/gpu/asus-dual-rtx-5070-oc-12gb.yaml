@@ -1,0 +1,21 @@
+# Source: ASUS's spec page (spec_source_url), read 2026-12-29 in a browser.
+# ASUS prints length x height x thickness. ASUS doesn't publish board power: tbp_w is NVIDIA's
+# "Total Graphics Power" for the reference design (nvidia.com), and this OC card may draw a little more.
+# Dimensions "249 x 126 x 50.6 mm", "2.53 slot", 1x 16-pin power. performance_tier 3: xx70 class.
+slug: asus-dual-rtx-5070-oc-12gb
+category: gpu
+brand: ASUS
+model: Dual GeForce RTX 5070 12GB GDDR7 OC Edition (DUAL-RTX5070-O12G)
+spec_source_url: https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5070-o12g/techspec/
+spec_status: unverified
+verified_at:
+specs:
+  length_mm: 249
+  width_mm: 126
+  slot_thickness: 2.53
+  tbp_w: 250
+  power_connector_type: 12v2x6
+  recommended_psu_w: 750
+  vram_gb: 12
+  performance_tier: 3
+  gpu_maker: nvidia

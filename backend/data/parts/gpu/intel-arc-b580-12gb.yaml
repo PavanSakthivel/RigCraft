@@ -1,0 +1,22 @@
+# Source: Intel's spec page (spec_source_url), read 2026-12-29 in a browser.
+# Intel's own Limited Edition card: 272 x 115 mm, dual slot, 1x 8-pin, "Total Board Power 190 W",
+# minimum system power 600 W. Intel doesn't print the thickness in mm, only "dual slot".
+# performance_tier 2: the docs/performance-tiers.md rubric has no Arc row yet; the B580 is Intel's
+# mainstream x580 card, so it sits with the xx60 class. Confirm when the rubric gains Arc.
+slug: intel-arc-b580-12gb
+category: gpu
+brand: Intel
+model: Arc B580 12GB (Intel Limited Edition)
+spec_source_url: https://www.intel.com/content/www/us/en/products/sku/241598/intel-arc-b580-graphics/specifications.html
+spec_status: unverified
+verified_at:
+specs:
+  length_mm: 272
+  width_mm: 115
+  slot_thickness: 2
+  tbp_w: 190
+  power_connector_type: 8pin
+  recommended_psu_w: 600
+  vram_gb: 12
+  performance_tier: 2
+  gpu_maker: intel
