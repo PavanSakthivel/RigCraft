@@ -30,6 +30,7 @@ from app.schemas.parts import (
     CoolerType,
     FormFactor,
     GpuPowerConnector,
+    MemoryType,
     PartRecord,
     SpecStatus,
 )
@@ -215,8 +216,20 @@ def candidate_lists(
         ]
         if cooling is Cooling.STOCK:
             parts = [p for p in parts if p.specs.cooler_included is True]
+        # Within a tier: mid and high builds try current platforms first (CPUs that take
+        # DDR5); entry builds try the older DDR4 platforms first, which cost less to build on.
+        wants_ddr5 = targets.level is not Level.ENTRY
+
+        def current_platform_last(p: PartRecord) -> bool:
+            takes_ddr5 = MemoryType.DDR5 in p.specs.memory_types_supported
+            return takes_ddr5 is not wants_ddr5
+
         parts.sort(
-            key=lambda p: (*tier_key(p.specs.performance_tier, targets.cpu_tier), p.specs.tdp_w)
+            key=lambda p: (
+                *tier_key(p.specs.performance_tier, targets.cpu_tier),
+                current_platform_last(p),
+                p.specs.tdp_w,
+            )
         )
         return [Option(p) for p in parts]
 
@@ -517,8 +530,9 @@ def reason(
         )
         text = (
             f"Tier {s.performance_tier} CPU ({brand}) for a tier {targets.cpu_tier} target "
-            f"for {use}. CPUs closest to the target are tried first, lower rated power "
-            f"({s.tdp_w} W here) breaking ties."
+            f"for {use}. CPUs closest to the target are tried first, then "
+            f"{'DDR4 platforms' if targets.level is Level.ENTRY else 'DDR5 platforms'}, "
+            f"then lower rated power ({s.tdp_w} W here)."
         )
         if chosen[Category.COOLER].stock_cooler:
             text += f" It comes with the {s.included_cooler} in the box."

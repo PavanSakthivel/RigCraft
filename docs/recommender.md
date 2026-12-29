@@ -34,6 +34,11 @@ prices, percentages or frame rates. **These are RigCraft's own rules: Pavan to c
 3. Best match, per category:
    - CPU and graphics card: at or above the target tier first, then the closest; then lower
      rated power (CPU TDP, GPU board power); graphics cards meeting the VRAM guide first.
+   - CPU, within a tier: mid and high builds try CPUs that take DDR5 first (AMD's AM5
+     chips; every Intel CPU in the catalog takes DDR5); entry builds try DDR4-only AMD
+     chips (AM4) first, which cost less to build on. Intel 12th-14th gen picks are
+     unaffected, since they take both. Without this, a high-end AMD build picked the Ryzen 7
+     5700X over the AM5 Ryzen 7 chips, because they share a tier and a 65 W TDP. **To confirm.**
    - Case: the most graphics-card room first.
    - Motherboard: the board size the case is made for first, then more M.2 slots.
    - Cooler: with no preference, air coolers first (their height is published and checked),

@@ -205,3 +205,17 @@ def test_real_catalog_text_has_no_prices_percentages_or_frame_rates():
 
     for banned in ("%", "fps", "FPS", "₹", "Rs", "INR", "price"):
         assert banned not in text
+
+
+def test_within_a_tier_mid_builds_take_ddr5_platforms_and_entry_builds_ddr4():
+    catalog = [
+        *CATALOG,
+        part("cpu", "am4-cpu", "AMD", socket="AM4", memory_types_supported=["ddr4"]),
+        part("motherboard", "am4-board", socket="AM4", chipset="B550", memory_type="ddr4"),
+    ]
+    mid = picked(recommend(catalog, answers(level="mid", cpu_brand="amd")))
+    entry = picked(recommend(catalog, answers(level="entry", cpu_brand="amd")))
+
+    assert mid["cpu"] == "amd-cpu"  # AM5, takes DDR5
+    assert entry["cpu"] == "am4-cpu"
+    assert entry["motherboard"] == "am4-board"
