@@ -1,8 +1,11 @@
 """The setup advisor: PSU and UPS sizing, airflow checklist, workload guide, presets."""
 
+import pytest
+
+from app.advisor.airflow import airflow_checklist
 from app.advisor.sizing import size_psu, size_ups
 from app.rules.engine import Build
-from app.schemas.analysis import Verdict
+from app.schemas.analysis import RadiatorPosition, Verdict
 from app.schemas.parts import Category, PartRecord
 
 FILLER = {
@@ -131,3 +134,106 @@ def test_psu_check_and_advisor_share_one_estimate():
     rule_module = importlib.import_module("app.rules.psu_wattage")
     assert rule_module.HEADROOM is power.HEADROOM
     assert rule_module.estimate_load is power.estimate_load
+
+
+# Airflow checklist --------------------------------------------------------------------
+
+FILLER |= {
+    "case": {
+        "supported_form_factors": ["atx"],
+        "max_gpu_length_mm": 392,
+        "max_cooler_height_mm": 180.5,
+        "max_psu_length_mm": 220,
+        "front_radiator_sizes_mm": [240, 280, 360],
+        "top_radiator_sizes_mm": [240],
+    },
+    "cooler": {"cooler_type": "air", "supported_sockets": ["AM5"], "height_mm": 155},
+}
+
+
+def aio(**specs):
+    return part(
+        "cooler", **({"cooler_type": "aio", "height_mm": None, "radiator_size_mm": 360} | specs)
+    )
+
+
+def topics(items):
+    return {item.topic: item for item in items}
+
+
+def test_checklist_without_a_case_asks_for_one():
+    [item] = airflow_checklist(Build([part("cooler")]))
+
+    assert item.verdict is Verdict.UNKNOWN
+
+
+def test_air_cooler_shows_its_clearance():
+    items = topics(airflow_checklist(Build([part("case"), part("cooler")])))
+
+    assert items["Cooler height"].verdict is Verdict.PASS
+    assert items["Cooler height"].message.startswith("25.5 mm to spare")
+
+
+def test_too_tall_air_cooler_is_an_error():
+    items = topics(
+        airflow_checklist(Build([part("case", max_cooler_height_mm=150), part("cooler")]))
+    )
+
+    assert items["Cooler height"].verdict is Verdict.ERROR
+
+
+def test_aio_without_a_position_lists_where_it_fits():
+    items = topics(airflow_checklist(Build([part("case"), aio()])))
+
+    assert items["Radiator mount"].verdict is Verdict.UNKNOWN
+    assert "fits at the front" in items["Radiator mount"].message
+    assert "Radiator thickness" not in items
+
+
+def test_aio_at_a_mount_that_is_too_small_is_an_error_and_says_where_it_fits():
+    items = topics(airflow_checklist(Build([part("case"), aio()]), RadiatorPosition.TOP))
+
+    assert items["Radiator mount"].verdict is Verdict.ERROR
+    assert "it fits at the front" in items["Radiator mount"].message
+
+
+def test_aio_that_fits_nowhere_is_an_error():
+    items = topics(airflow_checklist(Build([part("case"), aio(radiator_size_mm=420)])))
+
+    assert items["Radiator mount"].verdict is Verdict.ERROR
+
+
+def test_radiator_thickness_unknown_when_the_case_limit_is_unpublished():
+    cooler = aio(radiator_thickness_mm=27, fan_thickness_mm=25)
+
+    items = topics(airflow_checklist(Build([part("case"), cooler]), RadiatorPosition.FRONT))
+
+    assert items["Radiator mount"].verdict is Verdict.PASS
+    assert items["Radiator thickness"].verdict is Verdict.UNKNOWN
+    assert items["Radiator thickness"].missing_fields == ["case.front_rad_max_thickness_mm"]
+
+
+@pytest.mark.parametrize(("limit", "verdict"), [(52, Verdict.PASS), (51, Verdict.ERROR)])
+def test_radiator_thickness_against_a_published_limit(limit, verdict):
+    case = part("case", front_rad_max_thickness_mm=limit)
+    cooler = aio(radiator_thickness_mm=27, fan_thickness_mm=25)
+
+    items = topics(airflow_checklist(Build([case, cooler]), RadiatorPosition.FRONT))
+
+    assert items["Radiator thickness"].verdict is verdict
+    assert "= 52 mm" in items["Radiator thickness"].message
+
+
+def test_included_fans_come_from_the_case_or_are_unknown():
+    with_fans = topics(airflow_checklist(Build([part("case", included_fans_summary="3 x 120 mm")])))
+    without = topics(airflow_checklist(Build([part("case")])))
+
+    assert with_fans["Included fans"].verdict is Verdict.PASS
+    assert without["Included fans"].missing_fields == ["case.included_fans_summary"]
+
+
+def test_fan_balance_is_unknown_and_points_to_the_manual():
+    items = topics(airflow_checklist(Build([part("case")])))
+
+    assert items["Intake and exhaust balance"].verdict is Verdict.UNKNOWN
+    assert "https://example.com/manual" in items["Intake and exhaust balance"].message

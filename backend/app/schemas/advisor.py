@@ -35,3 +35,15 @@ class UpsAdvice(Advice):
         "Choose a pure sine wave UPS: PSUs with active PFC (almost all modern ones) can "
         "shut down when a stepped or simulated sine UPS switches to battery."
     )
+
+
+class ChecklistItem(BaseModel):
+    """One line of the airflow and radiator checklist."""
+
+    model_config = ConfigDict(frozen=True)
+
+    topic: str
+    verdict: Verdict
+    message: str
+    fields_used: list[str] = []
+    missing_fields: list[str] = []
