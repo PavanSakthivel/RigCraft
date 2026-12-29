@@ -1,0 +1,15 @@
+# Source: Corsair product page for CMK16GX4M2B3200C16 (spec_source_url), read 2026-12-29.
+# "Memory Type DDR4", "Memory Size 16GB Kit (2 x 8GB)", "Tested Speed 3200MHz".
+# Not published on the page: module height.
+slug: corsair-vengeance-lpx-ddr4-3200-c16-16gb
+category: ram
+brand: Corsair
+model: VENGEANCE LPX 16GB (2x8GB) DDR4 3200 C16 (CMK16GX4M2B3200C16)
+spec_source_url: https://www.corsair.com/us/en/p/memory/cmk16gx4m2b3200c16/vengeance-lpx-16gb-2-x-8gb-ddr4-dram-3200mhz-c16-memory-kit-black-cmk16gx4m2b3200c16
+spec_status: unverified
+verified_at:
+specs:
+  memory_type: ddr4
+  modules_count: 2
+  capacity_gb: 16
+  speed_mts: 3200
