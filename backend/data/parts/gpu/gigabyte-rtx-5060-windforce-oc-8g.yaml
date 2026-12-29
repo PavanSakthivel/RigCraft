@@ -1,0 +1,23 @@
+# Source: GIGABYTE spec page (spec_source_url), read 2026-12-29 in a browser.
+# "Card size L=199 W=116 H=40", 8 Pin*1, PSU 550W. GIGABYTE doesn't publish board power:
+# tbp_w is NVIDIA's Total Graphics Power for the RTX 5060 (145 W, nvidia.com 50-series RTX
+# 5060 family page). slot_thickness is worked out from the thickness (a slot is 20.32 mm);
+# the page doesn't print a slot count.
+# performance_tier 2: see docs/performance-tiers.md.
+slug: gigabyte-rtx-5060-windforce-oc-8g
+category: gpu
+brand: GIGABYTE
+model: GeForce RTX 5060 WINDFORCE OC 8G (GV-N5060WF2OC-8GD)
+spec_source_url: https://www.gigabyte.com/Graphics-Card/GV-N5060WF2OC-8GD/sp
+spec_status: unverified
+verified_at:
+specs:
+  length_mm: 199
+  width_mm: 116
+  slot_thickness: 2
+  tbp_w: 145
+  power_connector_type: 8pin
+  recommended_psu_w: 550
+  vram_gb: 8
+  performance_tier: 2
+  gpu_maker: nvidia

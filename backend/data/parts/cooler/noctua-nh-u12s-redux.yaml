@@ -1,0 +1,16 @@
+# Source: Noctua's NH-U12S redux specifications page (spec_source_url), read 2026-12-29 in a browser.
+# "Total height 158 mm"; one 120x120x25 mm fan. Sockets as the page lists them (it also
+# lists LGA1954, which no CPU in the catalog uses). Not published: RAM clearance.
+slug: noctua-nh-u12s-redux
+category: cooler
+brand: Noctua
+model: NH-U12S redux
+spec_source_url: https://www.noctua.at/en/products/nh-u12s-redux/specifications
+manual_url: https://cdn.noctua.at/media/noctua_nh_u12s_redux_manual_en_web.pdf
+spec_status: unverified
+verified_at:
+specs:
+  cooler_type: air
+  supported_sockets: [AM5, AM4, LGA1700, LGA1851, LGA1954, LGA1156, LGA1155, LGA1150, LGA1151, LGA1200]
+  height_mm: 158
+  fan_thickness_mm: 25

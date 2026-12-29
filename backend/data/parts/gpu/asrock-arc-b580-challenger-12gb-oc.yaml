@@ -1,0 +1,22 @@
+# Source: ASRock spec page (spec_source_url), read 2026-12-29 in a browser.
+# "249 x 132 x 41mm, 2-slot", PSU 650W, 1 x 8-pin. ASRock doesn't publish board power:
+# tbp_w is Intel's Arc B580 "Total Board Power 190 W" (as in intel-arc-b580-12gb.yaml).
+# Tier 2 as for Intel's own B580 (the rubric has no Arc row).
+# performance_tier 2: see docs/performance-tiers.md.
+slug: asrock-arc-b580-challenger-12gb-oc
+category: gpu
+brand: ASRock
+model: Intel Arc B580 Challenger 12GB OC
+spec_source_url: https://www.asrock.com/Graphics-Card/Intel/Intel%20Arc%20B580%20Challenger%2012GB%20OC/
+spec_status: unverified
+verified_at:
+specs:
+  length_mm: 249
+  width_mm: 132
+  slot_thickness: 2
+  tbp_w: 190
+  power_connector_type: 8pin
+  recommended_psu_w: 650
+  vram_gb: 12
+  performance_tier: 2
+  gpu_maker: intel

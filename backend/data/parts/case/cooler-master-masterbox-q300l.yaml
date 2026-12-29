@@ -1,0 +1,21 @@
+# Source: Cooler Master MasterBox Q300L page (spec_source_url), read 2026-12-29 in a browser.
+# "Motherboard Support Mini-ITX, Micro-ATX"; "Clearance - CPU Cooler 159mm", "PSU 160mm",
+# "GFX 360mm"; "Power Supply Support Bottom Mount, ATX PS2". Radiators: "Front 120 / 240mm",
+# rear 120 mm; the page lists no top radiator. Not published: radiator thickness limits.
+slug: cooler-master-masterbox-q300l
+category: case
+brand: Cooler Master
+model: MasterBox Q300L
+spec_source_url: https://www.coolermaster.com/en-global/products/masterbox-q300l.html
+manual_url: https://coolermaster.egnyte.com/dl/w9IeZX3yJj
+spec_status: unverified
+verified_at:
+specs:
+  supported_form_factors: [micro_atx, mini_itx]
+  max_gpu_length_mm: 360
+  max_cooler_height_mm: 159
+  max_psu_length_mm: 160
+  supported_psu_form_factors: [atx]
+  front_radiator_sizes_mm: [120, 240]
+  top_radiator_sizes_mm: []
+  included_fans_summary: 1 x 120 mm rear

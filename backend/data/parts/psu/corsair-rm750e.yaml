@@ -11,6 +11,7 @@ spec_status: unverified
 verified_at:
 specs:
   wattage_w: 750
+  form_factor: atx
   length_mm: 140
   atx_version: "3.1"
   has_native_12v2x6: true   # "12V-2x6 (12+4) Pin" cable included

@@ -1,0 +1,14 @@
+# Source: Sandisk's WD_BLACK SN850X page for WDS200T2X0E (spec_source_url), read 2026-12-29
+# (WD's SSDs are now sold under Sandisk): PCIe 4.0 x4, M.2 2280, 2 TB.
+slug: wd-black-sn850x-2tb
+category: storage
+brand: WD
+model: WD_BLACK SN850X 2TB (WDS200T2X0E)
+spec_source_url: https://www.sandisk.com/products/ssd/internal-ssd/wd-black-sn850x-nvme-ssd?sku=WDS200T2X0E-00BCA0
+spec_status: unverified
+verified_at:
+specs:
+  interface: nvme
+  form_factor: m2_2280
+  capacity_gb: 2000
+  pcie_gen: 4

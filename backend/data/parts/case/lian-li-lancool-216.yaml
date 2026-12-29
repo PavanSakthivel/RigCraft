@@ -15,6 +15,7 @@ specs:
   max_gpu_length_mm: 392
   max_cooler_height_mm: 180.5
   max_psu_length_mm: 220
+  supported_psu_form_factors: [atx]   # "PSU SUPPORT LENGTH ATX (Under 220mm)"
   front_radiator_sizes_mm: [240, 280, 360]
   top_radiator_sizes_mm: [240, 280, 360]
   top_rad_max_thickness_mm: 63

@@ -1,0 +1,15 @@
+# Source: ARCTIC's Freezer 36 page, ACFRE00121A (spec_source_url), read 2026-12-29 in a browser.
+# "Compatibillity Intel: LGA1851 | LGA1700 AMD: AM5 | AM4"; "Dimensions: 104 (L) x 126 (W) x
+# 159 (H) mm" with its two P12 fans. Not published: RAM clearance or fan thickness.
+slug: arctic-freezer-36
+category: cooler
+brand: ARCTIC
+model: Freezer 36 (ACFRE00121A)
+spec_source_url: https://www.arctic.de/en/Freezer-36/ACFRE00121A
+manual_url: https://support.arctic.de/freezer-36-series/
+spec_status: unverified
+verified_at:
+specs:
+  cooler_type: air
+  supported_sockets: [LGA1851, LGA1700, AM5, AM4]
+  height_mm: 159

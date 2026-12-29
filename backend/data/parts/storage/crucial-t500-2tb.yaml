@@ -1,0 +1,14 @@
+# Source: Crucial product page (spec_source_url), read 2026-12-29 in a browser.
+# "Crucial T500 2TB PCIe Gen4 NVMe M.2 SSD"; form factor "M.2 (2280)".
+slug: crucial-t500-2tb
+category: storage
+brand: Crucial
+model: T500 2TB (CT2000T500SSD8)
+spec_source_url: https://www.crucial.com/ssd/t500/ct2000t500ssd8
+spec_status: unverified
+verified_at:
+specs:
+  interface: nvme
+  form_factor: m2_2280
+  capacity_gb: 2000
+  pcie_gen: 4

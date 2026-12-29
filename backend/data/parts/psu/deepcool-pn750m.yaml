@@ -1,0 +1,16 @@
+# Source: DeepCool PN750M page (spec_source_url), read 2026-12-29 in a browser.
+# "Type ATX12V V3.1"; "Product Dimensions 150×140×86mm (W x L x H)", so 140 mm long;
+# "a dedicated 12V-2x6" connector.
+slug: deepcool-pn750m
+category: psu
+brand: DeepCool
+model: PN750M
+spec_source_url: https://www.deepcool.com/products/PowerSupplyUnits/powersupplyunits/PN750M-ATX3.1-Modular-Power-Supply/2023/17877.shtml
+spec_status: unverified
+verified_at:
+specs:
+  wattage_w: 750
+  form_factor: atx
+  length_mm: 140
+  atx_version: "3.1"
+  has_native_12v2x6: true

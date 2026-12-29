@@ -1,0 +1,14 @@
+# Source: Crucial page for the kit (spec_source_url), read 2026-12-29 in a browser.
+# The page names it "Crucial Pro 32GB Kit (16GBx2) DDR4-3200 UDIMM". Not published on the page: module height.
+slug: crucial-pro-ddr4-3200-32gb
+category: ram
+brand: Crucial
+model: Crucial Pro 32GB Kit (16GBx2) DDR4-3200 (CP2K16G4DFRA32A)
+spec_source_url: https://www.crucial.com/memory/ddr4/cp2k16g4dfra32a
+spec_status: unverified
+verified_at:
+specs:
+  memory_type: ddr4
+  modules_count: 2
+  capacity_gb: 32
+  speed_mts: 3200

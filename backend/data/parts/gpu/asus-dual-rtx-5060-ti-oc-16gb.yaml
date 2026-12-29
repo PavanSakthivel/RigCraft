@@ -19,3 +19,4 @@ specs:
   recommended_psu_w: 550
   vram_gb: 16
   performance_tier: 2
+  gpu_maker: nvidia

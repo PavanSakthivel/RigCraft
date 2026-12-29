@@ -1,0 +1,21 @@
+# Source: Sapphire's spec page (spec_source_url), read 2026-12-29 in a browser.
+# Sapphire prints "Dimension L x W x H": length x height of the card x thickness.
+# "280 x 120.25 x 51.5 mm", 2.5 slot, 2x 8-pin (the schema records the connector type, not the count),
+# Total Board Power 220 W, minimum PSU 650 W. performance_tier 3: x070 class.
+slug: sapphire-pulse-rx-9070-16gb
+category: gpu
+brand: Sapphire
+model: PULSE AMD Radeon RX 9070 16GB GDDR6
+spec_source_url: https://www.sapphiretech.com/en/consumer/pulse-radeon-rx-9070-16g-gddr6
+spec_status: unverified
+verified_at:
+specs:
+  length_mm: 280
+  width_mm: 120.25
+  slot_thickness: 2.5
+  tbp_w: 220
+  power_connector_type: 8pin
+  recommended_psu_w: 650
+  vram_gb: 16
+  performance_tier: 3
+  gpu_maker: amd

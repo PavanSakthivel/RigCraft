@@ -18,3 +18,9 @@ Known limits: it ignores generation (a Core i5-14400F and a Core i5-12400 get th
 tier) and it puts a 16 GB xx60 Ti with its 8 GB xx60. Benchmarks from TechPowerUp,
 Gamers Nexus or Hardware Unboxed should decide where a rubric this coarse is wrong, and
 any such override is noted in the part's file.
+
+## Overrides
+
+| Part | Rubric tier | Recorded tier | Why | Status |
+| --- | --- | --- | --- | --- |
+| PowerColor Hellhound RX 7800 XT (`powercolor-hellhound-rx-7800-xt-16gb`) | 4 (Radeon x800) | 3 | The x800 row put a previous-generation card level with the RTX 5080, so high-end builds picked it first. | Judgement call made by Claude without benchmark evidence; not yet reviewed by Pavan. |

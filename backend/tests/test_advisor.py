@@ -29,10 +29,17 @@ FILLER = {
         "tbp_w": 180,
         "power_connector_type": "8pin",
         "recommended_psu_w": 550,
+        "gpu_maker": "nvidia",
         "vram_gb": 16,
         "performance_tier": 2,
     },
-    "psu": {"wattage_w": 750, "length_mm": 140, "atx_version": "3.1", "has_native_12v2x6": True},
+    "psu": {
+        "wattage_w": 750,
+        "form_factor": "atx",
+        "length_mm": 140,
+        "atx_version": "3.1",
+        "has_native_12v2x6": True,
+    },
 }
 
 
@@ -164,6 +171,7 @@ FILLER |= {
         "max_gpu_length_mm": 392,
         "max_cooler_height_mm": 180.5,
         "max_psu_length_mm": 220,
+        "supported_psu_form_factors": ["atx"],
         "front_radiator_sizes_mm": [240, 280, 360],
         "top_radiator_sizes_mm": [240],
     },

@@ -1,0 +1,21 @@
+# Source: Sapphire spec page (spec_source_url), read 2026-12-29 in a browser.
+# "2.5 slot", "280(L)X 128.75(W)X 52.57 (H)mm", "230W Total Board Power", "Minimum 700
+# Watt Power Supply", 2 x 8-pin.
+# performance_tier 3: see docs/performance-tiers.md.
+slug: sapphire-pulse-rx-7700-xt-12gb
+category: gpu
+brand: Sapphire
+model: PULSE AMD Radeon RX 7700 XT 12GB GDDR6
+spec_source_url: https://www.sapphiretech.com/en/consumer/pulse-radeon-rx-7700-xt-12g-gddr6
+spec_status: unverified
+verified_at:
+specs:
+  length_mm: 280
+  width_mm: 128.75
+  slot_thickness: 2.5
+  tbp_w: 230
+  power_connector_type: 8pin
+  recommended_psu_w: 700
+  vram_gb: 12
+  performance_tier: 3
+  gpu_maker: amd

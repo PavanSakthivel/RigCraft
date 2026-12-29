@@ -17,7 +17,13 @@ from app.seed import seed_parts
 
 
 def example_psu(slug="example-psu", **spec_changes):
-    specs = {"wattage_w": 750, "length_mm": 150, "atx_version": "3.1", "has_native_12v2x6": True}
+    specs = {
+        "wattage_w": 750,
+        "form_factor": "atx",
+        "length_mm": 150,
+        "atx_version": "3.1",
+        "has_native_12v2x6": True,
+    }
     specs.update(spec_changes)
     return PartRecord.model_validate(
         {
@@ -89,6 +95,7 @@ def test_specs_are_stored_in_full(engine):
         "length_mm": 150.0,
         "atx_version": "3.1",
         "has_native_12v2x6": True,
+        "form_factor": "atx",
     }
 
 

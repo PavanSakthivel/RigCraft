@@ -1,0 +1,17 @@
+# Source: ASRock spec page for the B760M Pro RS/D4 (spec_source_url), read 2026-12-29 in a browser.
+# "4 x DDR4 DIMMs"; "Micro ATX Form Factor"; M2_1 and M2_2. No sharing note on the page.
+slug: asrock-b760m-pro-rs-d4
+category: motherboard
+brand: ASRock
+model: B760M Pro RS/D4
+spec_source_url: https://www.asrock.com/mb/Intel/B760M%20Pro%20RSD4/index.asp#Specification
+manual_url: https://www.asrock.com/mb/Intel/B760M%20Pro%20RSD4/index.asp#Manual
+spec_status: unverified
+verified_at:
+specs:
+  socket: LGA1700
+  chipset: B760
+  form_factor: micro_atx
+  memory_type: ddr4
+  ram_slots: 4
+  m2_slots: 2

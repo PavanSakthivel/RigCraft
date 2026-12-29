@@ -1,0 +1,18 @@
+# Source: AMD's Ryzen 9 9900X product page (spec_source_url), read 2026-12-29 in a browser.
+# Boxed cooler: "Thermal Solution (PIB) Not Included".
+# Not published: package power (PPT), so max_turbo_power_w is left out and the PSU check
+# falls back to the TDP. Has integrated Radeon graphics (2 cores).
+# performance_tier 4: Ryzen 9 under docs/performance-tiers.md.
+slug: amd-ryzen-9-9900x
+category: cpu
+brand: AMD
+model: Ryzen 9 9900X
+spec_source_url: https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9900x.html
+spec_status: unverified   # check every value against the page, then set verified + date
+verified_at:
+specs:
+  socket: AM5
+  tdp_w: 120                  # "Default TDP"
+  memory_types_supported: [ddr5]
+  performance_tier: 4
+  cooler_included: false     # "Thermal Solution (PIB) Not Included"

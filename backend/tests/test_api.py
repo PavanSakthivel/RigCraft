@@ -36,17 +36,25 @@ SPECS = {
         "tbp_w": 220,
         "power_connector_type": "8pin",
         "recommended_psu_w": 650,
+        "gpu_maker": "nvidia",
         "vram_gb": 12,
         "performance_tier": 3,
     },
     "storage": {"interface": "nvme", "form_factor": "m2_2280", "capacity_gb": 1000, "pcie_gen": 4},
     "cooler": {"cooler_type": "air", "supported_sockets": ["AM5"], "height_mm": 150},
-    "psu": {"wattage_w": 750, "length_mm": 150, "atx_version": "3.1", "has_native_12v2x6": True},
+    "psu": {
+        "wattage_w": 750,
+        "form_factor": "atx",
+        "length_mm": 150,
+        "atx_version": "3.1",
+        "has_native_12v2x6": True,
+    },
     "case": {
         "supported_form_factors": ["atx"],
         "max_gpu_length_mm": 350,
         "max_cooler_height_mm": 170,
         "max_psu_length_mm": 200,
+        "supported_psu_form_factors": ["atx"],
         "front_radiator_sizes_mm": [240, 360],
         "top_radiator_sizes_mm": [240],
     },
@@ -72,6 +80,16 @@ def record(category, slug=None, **specs):
 CATALOG = [record(category) for category in SPECS] + [
     record("gpu", "test-gpu-2"),
     record("cooler", "test-aio", cooler_type="aio", height_mm=None, radiator_size_mm=360),
+    record(
+        "cpu",
+        "test-boxed-cpu",
+        cooler_included=True,
+        included_cooler="Boxed Cooler",
+        included_cooler_height_mm=58,
+    ),
+]
+STOCK_BUILD = ["test-boxed-cpu"] + [
+    slug for slug in FULL_BUILD if slug not in ("test-cpu", "test-cooler")
 ]
 
 
@@ -454,3 +472,65 @@ def test_saved_build_advice_rejects_impossible_query_settings(client, query):
     slug = client.post("/builds", json={"part_slugs": AIRLESS_BUILD}).json()["slug"]
 
     assert client.get(f"/builds/{slug}/advise?{query}").status_code == 422
+
+
+def test_stock_cooler_build_is_saved_analyzed_and_advised(client):
+    created = client.post("/builds", json={"part_slugs": STOCK_BUILD, "stock_cooler": True})
+    assert created.status_code == 201
+    slug = created.json()["slug"]
+    assert client.get(f"/builds/{slug}").json()["stock_cooler"] is True
+
+    report = client.get(f"/builds/{slug}/analyze").json()
+    height = next(r for r in report["results"] if r["check_id"] == "cooler-height")
+    assert height["verdict"] == "pass"
+    assert height["math"] == "58 mm CPU cooler vs 170 mm limit"
+    assert height["links"][0]["slug"] == "test-boxed-cpu--stock-cooler"
+
+    advice = client.get(f"/builds/{slug}/advise").json()
+    cooler_line = next(i for i in advice["airflow"] if i["topic"] == "Cooler height")
+    assert cooler_line["verdict"] == "pass"
+
+
+def test_saved_builds_default_to_no_stock_cooler(client):
+    created = client.post("/builds", json={"part_slugs": FULL_BUILD}).json()
+    assert created["stock_cooler"] is False
+
+
+@pytest.mark.parametrize(
+    ("slugs", "message"),
+    [
+        (["test-cpu", "test-case"], "doesn't say whether"),  # test-cpu: box contents unknown
+        (["test-boxed-cpu", "test-cooler"], "not both"),
+    ],
+)
+def test_bad_stock_cooler_choices_are_422(client, slugs, message):
+    response = client.post("/analyze", json={"part_slugs": slugs, "stock_cooler": True})
+    assert response.status_code == 422
+    assert message in response.json()["detail"]
+
+
+def test_recommend_picks_a_build_from_the_catalog(client):
+    response = client.post("/recommend", json={"use_case": "everyday", "level": "entry"})
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["found"] is True
+    assert {p["slug"] for p in body["picks"]} >= set(body["part_slugs"])
+    assert body["report"]["counts"]["error"] == 0
+    # Every pick can be opened in the builder: the slugs are real parts.
+    analyzed = client.post(
+        "/analyze", json={"part_slugs": body["part_slugs"], "stock_cooler": body["stock_cooler"]}
+    )
+    assert analyzed.status_code == 200
+
+
+@pytest.mark.parametrize(
+    "answers",
+    [
+        {"use_case": "everyday", "level": "budget"},  # levels, not money
+        {"use_case": "everyday", "level": "entry", "price_inr": 80000},
+        {"use_case": "everyday", "level": "entry", "storage_gb": 10},
+    ],
+)
+def test_recommend_rejects_answers_it_does_not_take(client, answers):
+    assert client.post("/recommend", json=answers).status_code == 422

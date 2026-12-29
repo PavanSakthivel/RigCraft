@@ -1,0 +1,14 @@
+# Source: Kingston product page (spec_source_url), read 2026-12-29 in a browser.
+# "Interface PCIe 4.0 x4 NVMe"; "Form factor M.2 2280"; SNV3S/1000G is listed under 1TB.
+slug: kingston-nv3-1tb
+category: storage
+brand: Kingston
+model: NV3 1TB (SNV3S/1000G)
+spec_source_url: https://www.kingston.com/en/ssd/nv3-nvme-pcie-ssd
+spec_status: unverified
+verified_at:
+specs:
+  interface: nvme
+  form_factor: m2_2280
+  capacity_gb: 1000
+  pcie_gen: 4

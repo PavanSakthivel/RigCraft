@@ -1,0 +1,22 @@
+# Source: MSI spec page (spec_source_url), read 2026-12-29 in a browser.
+# "Card Dimension 199 x 120 x 42 mm", "Power consumption 160 W", 8-pin x 1, PSU 550 W.
+# slot_thickness is worked out from the thickness (a slot is 20.32 mm); the page doesn't
+# print a slot count.
+# performance_tier 2: see docs/performance-tiers.md.
+slug: msi-rtx-4060-ti-ventus-2x-black-8g-oc
+category: gpu
+brand: MSI
+model: GeForce RTX 4060 Ti VENTUS 2X BLACK 8G OC
+spec_source_url: https://www.msi.com/Graphics-Card/GeForce-RTX-4060-Ti-VENTUS-2X-BLACK-8G-OC/Specification
+spec_status: unverified
+verified_at:
+specs:
+  length_mm: 199
+  width_mm: 120
+  slot_thickness: 2
+  tbp_w: 160
+  power_connector_type: 8pin
+  recommended_psu_w: 550
+  vram_gb: 8
+  performance_tier: 2
+  gpu_maker: nvidia

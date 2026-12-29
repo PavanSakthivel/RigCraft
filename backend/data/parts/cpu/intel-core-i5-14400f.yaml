@@ -1,6 +1,8 @@
 # Source: Intel's specifications page (spec_source_url), read 2026-12-29.
 # Intel lists the socket as FCLGA1700; boards call it LGA1700 (the check treats them as one).
 # No integrated graphics: Intel's "F" models have none, so a build with it needs a GPU.
+# Boxed cooler: Intel's Laminar RM1 article (included_cooler_source_url, read
+# 2026-12-29) lists the i5-14400F among the boxed CPUs shipped with the RM1.
 # performance_tier 2: Core i5 under docs/performance-tiers.md.
 slug: intel-core-i5-14400f
 category: cpu
@@ -15,3 +17,7 @@ specs:
   max_turbo_power_w: 148     # "Maximum Turbo Power"
   memory_types_supported: [ddr5, ddr4]   # DDR5 up to 4800 MT/s, DDR4 up to 3200 MT/s
   performance_tier: 2
+  cooler_included: true
+  included_cooler: Intel Laminar RM1
+  included_cooler_height_mm: 47   # "Overall Height Up to 47mm (top of fan to bottom of heatsink)"
+  included_cooler_source_url: https://www.intel.com/content/www/us/en/support/articles/000089190/processors/intel-core-processors.html

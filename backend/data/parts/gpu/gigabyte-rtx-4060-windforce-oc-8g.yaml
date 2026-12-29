@@ -1,0 +1,23 @@
+# Source: GIGABYTE spec page (spec_source_url), read 2026-12-29 in a browser.
+# "Card size L=192 W=120 H=41 mm", 8 pin*1, PSU 450W. GIGABYTE doesn't publish board
+# power: tbp_w is NVIDIA's Total Graphics Power for the RTX 4060 (115 W, nvidia.com RTX
+# 4060 Ti & 4060 page). slot_thickness is worked out from the thickness (a slot is 20.32
+# mm); the page doesn't print a slot count.
+# performance_tier 2: see docs/performance-tiers.md.
+slug: gigabyte-rtx-4060-windforce-oc-8g
+category: gpu
+brand: GIGABYTE
+model: GeForce RTX 4060 WINDFORCE OC 8G (GV-N4060WF2OC-8GD)
+spec_source_url: https://www.gigabyte.com/Graphics-Card/GV-N4060WF2OC-8GD/sp
+spec_status: unverified
+verified_at:
+specs:
+  length_mm: 192
+  width_mm: 120
+  slot_thickness: 2
+  tbp_w: 115
+  power_connector_type: 8pin
+  recommended_psu_w: 450
+  vram_gb: 8
+  performance_tier: 2
+  gpu_maker: nvidia

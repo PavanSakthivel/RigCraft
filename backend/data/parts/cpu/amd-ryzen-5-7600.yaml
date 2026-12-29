@@ -3,6 +3,8 @@
 # Check them in a browser before marking this part verified.
 # Not published: package power (PPT), so max_turbo_power_w is left out and the PSU check
 # falls back to the 65 W TDP. Has integrated Radeon graphics (2 cores).
+# Boxed cooler: the page lists "Thermal Solution (PIB) AMD Wraith Stealth" (read
+# 2026-12-29 in a browser). AMD doesn't publish the Wraith Stealth's height.
 # performance_tier 2: Ryzen 5 under docs/performance-tiers.md.
 slug: amd-ryzen-5-7600
 category: cpu
@@ -16,3 +18,5 @@ specs:
   tdp_w: 65                  # "Default TDP"
   memory_types_supported: [ddr5]
   performance_tier: 2
+  cooler_included: true         # "Thermal Solution (PIB): AMD Wraith Stealth"
+  included_cooler: AMD Wraith Stealth

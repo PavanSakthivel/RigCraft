@@ -1,0 +1,17 @@
+# Source: GIGABYTE spec page for the B760M DS3H DDR4 (spec_source_url), read 2026-12-29 in a browser.
+# "4 x DDR DIMM sockets" (DDR4 modules); "Micro ATX Form Factor"; M2A_CPU and M2P_SB. No sharing note on the page.
+slug: gigabyte-b760m-ds3h-ddr4
+category: motherboard
+brand: GIGABYTE
+model: B760M DS3H DDR4
+spec_source_url: https://www.gigabyte.com/Motherboard/B760M-DS3H-DDR4-rev-1x/sp
+manual_url: https://www.gigabyte.com/Motherboard/B760M-DS3H-DDR4-rev-1x/support#support-manual
+spec_status: unverified
+verified_at:
+specs:
+  socket: LGA1700
+  chipset: B760
+  form_factor: micro_atx
+  memory_type: ddr4
+  ram_slots: 4
+  m2_slots: 2

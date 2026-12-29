@@ -1,0 +1,17 @@
+# Source: GIGABYTE spec page for the B650 EAGLE AX (spec_source_url), read 2026-12-29 in a browser.
+# "4 x DDR5 DIMM sockets"; "ATX Form Factor"; M2A_CPU, M2P_CPU and M2C_SB. No M.2/SATA sharing note on the page.
+slug: gigabyte-b650-eagle-ax
+category: motherboard
+brand: GIGABYTE
+model: B650 EAGLE AX
+spec_source_url: https://www.gigabyte.com/Motherboard/B650-EAGLE-AX-rev-10-11/sp
+manual_url: https://www.gigabyte.com/Motherboard/B650-EAGLE-AX-rev-10-11/support#support-manual
+spec_status: unverified
+verified_at:
+specs:
+  socket: AM5
+  chipset: B650
+  form_factor: atx
+  memory_type: ddr5
+  ram_slots: 4
+  m2_slots: 3

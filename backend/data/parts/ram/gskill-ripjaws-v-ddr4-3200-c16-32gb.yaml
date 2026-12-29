@@ -1,0 +1,15 @@
+# Source: G.SKILL page for the kit (spec_source_url), read 2026-12-29 in a browser.
+# "Memory Type DDR4", "Capacity 32GB (16GBx2)", "Tested Speed (XMP) Up to 3200 MT/s", 16-18-18-38. Height: the overview page says "a 42mm module height".
+slug: gskill-ripjaws-v-ddr4-3200-c16-32gb
+category: ram
+brand: G.SKILL
+model: Ripjaws V 32GB (2x16GB) DDR4-3200 CL16 (F4-3200C16D-32GVK)
+spec_source_url: https://www.gskill.com/specification/165/184/1536110922/F4-3200C16D-32GVK-Specification
+spec_status: unverified
+verified_at:
+specs:
+  memory_type: ddr4
+  modules_count: 2
+  capacity_gb: 32
+  speed_mts: 3200
+  module_height_mm: 42

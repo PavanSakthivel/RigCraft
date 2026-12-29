@@ -35,6 +35,7 @@ FILLER = {
         "tbp_w": 220,
         "power_connector_type": "8pin",
         "recommended_psu_w": 650,
+        "gpu_maker": "nvidia",
         "vram_gb": 12,
         "performance_tier": 3,
     },
@@ -44,12 +45,14 @@ FILLER = {
         "length_mm": 150,
         "atx_version": "3.1",
         "has_native_12v2x6": True,
+        "form_factor": "atx",
     },
     "case": {
         "supported_form_factors": ["atx", "micro_atx", "mini_itx"],
         "max_gpu_length_mm": 350,
         "max_cooler_height_mm": 170,
         "max_psu_length_mm": 200,
+        "supported_psu_form_factors": ["atx"],
         "front_radiator_sizes_mm": [240, 280, 360],
         "top_radiator_sizes_mm": [240],
     },
@@ -57,6 +60,7 @@ FILLER = {
 
 NR200 = "https://www.coolermaster.com/en-global/products/masterbox-nr200.html"
 NORTH = "https://www.fractal-design.com/products/cases/north/north/"
+NR200P_V2 = "https://www.coolermaster.com/en-global/products/masterbox-nr200p-v2.html"
 I9_14900K = (
     "https://www.intel.com/content/www/us/en/products/sku/236773/"
     "intel-core-i9-processor-14900k-36m-cache-up-to-6-00-ghz/specifications.html"
@@ -208,6 +212,16 @@ FIT_FAILURES = [
         None,
         "200 mm power supply vs 130 mm limit",
         id="ax1600i-in-nr200",
+    ),
+    pytest.param(
+        "psu-form-factor",
+        [
+            part("psu", RM750E, form_factor="atx"),
+            part("case", NR200P_V2, supported_psu_form_factors=["sfx", "sfx_l"]),
+        ],
+        None,
+        "takes SFX, SFX-L power supplies; this one is ATX",
+        id="rm750e-in-nr200p-v2",
     ),
     pytest.param(
         "psu-wattage",
@@ -603,7 +617,7 @@ def test_psu_wattage_additional_cases():
 def test_empty_build_returns_all_unknown():
     report = run_checks(Build([]), CHECKS)
 
-    assert len(report.results) == 9
+    assert len(report.results) == len(CHECKS) == 10
     assert all(r.verdict is Verdict.UNKNOWN for r in report.results)
     assert report.compatible is False
     assert report.not_applicable == []
@@ -617,3 +631,61 @@ def test_applies_if_skips_even_when_other_parts_are_missing():
     front_missing = run("gpu-length-front-radiator", aio(), position=FRONT)
     assert front_missing.verdict is Verdict.UNKNOWN
     assert front_missing.missing_parts == [Category.GPU, Category.CASE]
+
+
+# The CPU's boxed cooler stands in for a cooler part.
+WRAITH = {"cooler_included": True, "included_cooler": "AMD Wraith Stealth"}
+RM1 = {
+    "cooler_included": True,
+    "included_cooler": "Intel Laminar RM1",
+    "included_cooler_height_mm": 47,
+    "included_cooler_source_url": "https://www.intel.com/content/www/us/en/support/articles/"
+    "000089190/processors/intel-core-processors.html",
+}
+
+
+def test_stock_cooler_with_published_height_is_checked_against_the_case():
+    cpu = part("cpu", socket="LGA1700", **RM1).model_copy(update={"brand": "Intel"})
+    build = Build([cpu, part("case", max_cooler_height_mm=67)], stock_cooler=True)
+    result = run_check(build, BY_ID["cooler-height"])
+
+    assert result.verdict is Verdict.PASS
+    assert result.math == "47 mm CPU cooler vs 67 mm limit"
+    cooler = build.parts_in(Category.COOLER)[0]
+    assert cooler.slug == "example-cpu--stock-cooler"
+    assert f"{cooler.brand} {cooler.model}" == (
+        "Intel Laminar RM1 (stock cooler, in the Test cpu box)"
+    )
+    assert str(result.links[0].spec_source_url).startswith("https://www.intel.com/")
+
+
+def test_stock_cooler_without_published_height_is_unknown_with_a_plain_reason():
+    build = Build([part("cpu", **WRAITH), part("case")], stock_cooler=True)
+    result = run_check(build, BY_ID["cooler-height"])
+
+    assert result.verdict is Verdict.UNKNOWN
+    assert result.missing_fields == ["cooler.height_mm"]
+    assert "Example doesn't publish the height of the AMD Wraith Stealth" in result.message
+
+
+def test_stock_cooler_never_passes_the_whole_build_without_its_height():
+    parts = {category: part(category) for category in FILLER if category != "cooler"}
+    parts["cpu"] = part("cpu", **WRAITH)
+    report = run_checks(Build(parts.values(), stock_cooler=True), CHECKS)
+
+    assert report.compatible is False
+    assert report.counts[Verdict.UNKNOWN] == 1
+
+
+@pytest.mark.parametrize(
+    ("parts", "message"),
+    [
+        ([part("cpu", **WRAITH), part("cooler")], "not both"),
+        ([part("case")], "choose a CPU first"),
+        ([part("cpu", cooler_included=False)], "doesn't come with a cooler"),
+        ([part("cpu")], "doesn't say whether"),
+    ],
+)
+def test_stock_cooler_needs_a_cpu_that_has_one_and_no_other_cooler(parts, message):
+    with pytest.raises(ValueError, match=message):
+        Build(parts, stock_cooler=True)

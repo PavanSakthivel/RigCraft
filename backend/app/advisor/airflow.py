@@ -52,6 +52,14 @@ def airflow_checklist(build: Build) -> list[ChecklistItem]:
 
 
 def air_cooler_clearance(case, cooler) -> ChecklistItem:
+    if cooler.height_mm is None:  # a stock cooler whose height the CPU maker doesn't publish
+        return ChecklistItem(
+            topic="Cooler height",
+            verdict=Verdict.UNKNOWN,
+            message="The cooler's height isn't published, so it can't be checked.",
+            fields_used=["case.max_cooler_height_mm"],
+            missing_fields=["cooler.height_mm"],
+        )
     spare = case.max_cooler_height_mm - cooler.height_mm
     fields = ["cooler.height_mm", "case.max_cooler_height_mm"]
     if spare < 0:

@@ -1,0 +1,22 @@
+# Source: PowerColor spec page (spec_source_url), read 2026-12-29 in a browser.
+# "Board Dimensions 200mm*111mm*39mm", "Slot 2", minimum system power 500W, one 8-pin.
+# PowerColor doesn't publish board power: tbp_w is AMD's "Typical Board Power (Desktop)
+# 132 W" for the RX 6600 (amd.com support page).
+# performance_tier 2: see docs/performance-tiers.md.
+slug: powercolor-fighter-rx-6600-8gb
+category: gpu
+brand: PowerColor
+model: Fighter AMD Radeon RX 6600 8GB GDDR6 (AXRX 6600 8GBD6-3DH)
+spec_source_url: https://www.powercolor.com/product-detail23.htm
+spec_status: unverified
+verified_at:
+specs:
+  length_mm: 200
+  width_mm: 111
+  slot_thickness: 2
+  tbp_w: 132
+  power_connector_type: 8pin
+  recommended_psu_w: 500
+  vram_gb: 8
+  performance_tier: 2
+  gpu_maker: amd

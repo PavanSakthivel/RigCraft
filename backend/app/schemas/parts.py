@@ -49,13 +49,28 @@ class FormFactor(StrEnum):
 
 
 class GpuPowerConnector(StrEnum):
+    NONE = "none"  # powered by the PCIe slot alone
     EIGHT_PIN = "8pin"
-    TWELVE_V_2X6 = "12v2x6"
+    TWELVE_V_2X6 = "12v2x6"  # also sold as 16-pin / 12VHPWR
+
+
+class GpuMaker(StrEnum):
+    """Who makes the graphics chip, whatever brand is on the card."""
+
+    NVIDIA = "nvidia"
+    AMD = "amd"
+    INTEL = "intel"
 
 
 class CoolerType(StrEnum):
     AIR = "air"
     AIO = "aio"
+
+
+class PsuFormFactor(StrEnum):
+    ATX = "atx"
+    SFX = "sfx"
+    SFX_L = "sfx_l"
 
 
 class AtxVersion(StrEnum):
@@ -83,6 +98,21 @@ class CpuSpecs(Spec):
     memory_types_supported: list[MemoryType] = Field(min_length=1)
     performance_tier: Tier
     max_turbo_power_w: PositiveInt | None = None
+    # The cooler in the retail box. None = the maker doesn't say; False = none included.
+    cooler_included: bool | None = None
+    included_cooler: str | None = None  # its name, e.g. "AMD Wraith Stealth"
+    included_cooler_height_mm: PositiveFloat | None = None
+    # Where the maker names the boxed cooler, when that isn't the CPU's own page.
+    included_cooler_source_url: HttpUrl | None = None
+
+    @model_validator(mode="after")
+    def check_included_cooler(self) -> Self:
+        named = (self.included_cooler, self.included_cooler_height_mm)
+        if self.cooler_included is not True and any(v is not None for v in named):
+            raise ValueError("included cooler details need cooler_included: true")
+        if self.cooler_included is True and self.included_cooler is None:
+            raise ValueError("cooler_included: true needs the cooler's name")
+        return self
 
 
 class MotherboardSpecs(Spec):
@@ -112,6 +142,7 @@ class GpuSpecs(Spec):
     recommended_psu_w: PositiveInt
     vram_gb: PositiveInt
     performance_tier: Tier
+    gpu_maker: GpuMaker
 
 
 class StorageSpecs(Spec):
@@ -141,9 +172,10 @@ class CoolerSpecs(Spec):
 
 class PsuSpecs(Spec):
     wattage_w: PositiveInt
-    length_mm: PositiveFloat
+    form_factor: PsuFormFactor
     atx_version: AtxVersion
     has_native_12v2x6: bool
+    length_mm: PositiveFloat | None = None
 
 
 class CaseSpecs(Spec):
@@ -151,6 +183,7 @@ class CaseSpecs(Spec):
     max_gpu_length_mm: PositiveFloat
     max_cooler_height_mm: PositiveFloat
     max_psu_length_mm: PositiveFloat
+    supported_psu_form_factors: list[PsuFormFactor] = Field(min_length=1)
     front_radiator_sizes_mm: list[RadiatorSize]  # [] = maker says none fit
     top_radiator_sizes_mm: list[RadiatorSize]
     max_gpu_length_with_front_rad_mm: PositiveFloat | None = None

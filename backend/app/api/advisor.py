@@ -19,7 +19,7 @@ router = APIRouter(tags=["advisor"])
 
 @router.post("/advise")
 def advise_parts(body: AdviceIn, db: DbSession) -> SetupAdvice:
-    build = engine_build(find_parts(db, body.part_slugs), body.radiator_position)
+    build = engine_build(find_parts(db, body.part_slugs), body.radiator_position, body.stock_cooler)
     return advise(
         build, body.workload, body.monitor_w, body.ups_power_factor, body.ups_runtime_margin
     )
@@ -34,7 +34,9 @@ def advise_saved_build(
     ups_runtime_margin: Annotated[float, Query(ge=1, le=3)] = DEFAULT_UPS_RUNTIME_MARGIN,
 ) -> SetupAdvice:
     saved = get_saved(db, slug)
-    build = engine_build([item.part for item in saved.parts], saved.radiator_position)
+    build = engine_build(
+        [item.part for item in saved.parts], saved.radiator_position, saved.stock_cooler
+    )
     workload = Workload(saved.workload) if saved.workload else None
     return advise(build, workload, monitor_w, ups_power_factor, ups_runtime_margin)
 

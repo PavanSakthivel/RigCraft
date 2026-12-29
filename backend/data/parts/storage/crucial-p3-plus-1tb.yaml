@@ -1,0 +1,14 @@
+# Source: Crucial product page for CT1000P3PSSD8 (spec_source_url), read 2026-12-29:
+# "PCIe M.2 2280", "Gen4 NVMe", 1 TB.
+slug: crucial-p3-plus-1tb
+category: storage
+brand: Crucial
+model: P3 Plus 1TB (CT1000P3PSSD8)
+spec_source_url: https://www.crucial.com/ssd/p3-plus/ct1000p3pssd8
+spec_status: unverified
+verified_at:
+specs:
+  interface: nvme
+  form_factor: m2_2280
+  capacity_gb: 1000
+  pcie_gen: 4

@@ -87,6 +87,7 @@ class Preset(BaseModel):
     workload: Workload
     description: str
     radiator_position: RadiatorPosition | None = None
+    stock_cooler: bool = False
     part_slugs: list[str] = Field(min_length=1)
 
 
@@ -113,6 +114,7 @@ class AdviceIn(BaseModel):
 
     part_slugs: list[str] = Field(min_length=1, max_length=20)
     radiator_position: RadiatorPosition | None = None
+    stock_cooler: bool = False
     workload: Workload | None = None
     monitor_w: int | None = Field(default=None, ge=0, le=1000)
     ups_power_factor: float = Field(default=DEFAULT_UPS_POWER_FACTOR, gt=0, le=1)

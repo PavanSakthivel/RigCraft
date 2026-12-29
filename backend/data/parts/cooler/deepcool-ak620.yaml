@@ -1,0 +1,17 @@
+# Source: DeepCool AK620 product page (spec_source_url), read 2026-12-29.
+# Overall height 160 mm; RAM clearance 43 mm with both fans (59 mm with a single fan);
+# 120 mm fans, 25 mm thick. Socket list as printed: no LGA1851.
+slug: deepcool-ak620
+category: cooler
+brand: DeepCool
+model: AK620
+spec_source_url: https://www.deepcool.com/products/Cooling/cpuaircoolers/AK620-High-Performance-CPU-Cooler-1700-AM5/2021/13067.shtml
+manual_url: https://www.deepcool.com/download/pdf/AK620_Series.pdf
+spec_status: unverified
+verified_at:
+specs:
+  cooler_type: air
+  supported_sockets: [LGA2066, LGA2011-v3, LGA2011, LGA1700, LGA1200, LGA1151, LGA1150, LGA1155, AM5, AM4]
+  height_mm: 160
+  ram_clearance_mm: 43
+  fan_thickness_mm: 25
