@@ -125,7 +125,7 @@ export function AdviceView({ advice }: { advice: SetupAdvice }) {
           {airflow.map((item) => (
             <li key={item.topic} className="flex gap-2 text-sm">
               <VerdictBadge verdict={item.verdict} />
-              <span>
+              <span className="min-w-0 break-words">
                 <span className="font-medium">{item.topic}:</span> {item.message}
               </span>
             </li>
@@ -159,7 +159,7 @@ export function AdviceView({ advice }: { advice: SetupAdvice }) {
                 <span key={url}>
                   {i > 0 && " · "}
                   <a href={url} target="_blank" rel="noreferrer" className="underline hover:text-stone-800">
-                    {new URL(url).hostname.replace(/^www\./, "")}
+                    {reviewName(url)}
                   </a>
                 </span>
               ))}
@@ -169,6 +169,19 @@ export function AdviceView({ advice }: { advice: SetupAdvice }) {
       </div>
     </div>
   );
+}
+
+const REVIEW_NAMES: Record<string, string> = {
+  "techpowerup.com": "TechPowerUp",
+  "gamersnexus.net": "Gamers Nexus",
+};
+
+/** A readable name for a review site link; YouTube channels by their handle. */
+function reviewName(url: string): string {
+  const { hostname, pathname } = new URL(url);
+  const host = hostname.replace(/^www\./, "");
+  if (host === "youtube.com" && pathname.toLowerCase().includes("hardwareunboxed")) return "Hardware Unboxed";
+  return REVIEW_NAMES[host] ?? host;
 }
 
 function Section({ title, verdict, message, children }: { title: string; verdict: SetupAdvice["power"]["verdict"]; message: string; children?: React.ReactNode }) {

@@ -96,7 +96,7 @@ function CheckItem({ result }: { result: CheckResult }) {
         <VerdictBadge verdict={result.verdict} />
         <span className="text-sm font-semibold">{result.title}</span>
       </div>
-      <p className="mt-1 text-sm text-stone-700">{result.message}</p>
+      <p className="mt-1 break-words text-sm text-stone-700">{result.message}</p>
       {result.math && <Method>{result.math}</Method>}
       {missingParts.length > 0 && (
         <p className="mt-1 text-xs text-stone-600">
