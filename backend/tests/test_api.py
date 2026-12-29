@@ -6,6 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.db import get_db
 from app.main import app
 from app.models import SavedBuild
@@ -208,3 +209,125 @@ def test_seed_cannot_remove_a_part_that_a_saved_build_uses(client, engine):
             seed_parts(session, without_it)
 
     assert client.get("/parts/test-gpu-2").status_code == 200
+
+
+@pytest.mark.parametrize("path", ["/builds", "/analyze"])
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"part_slugs": ["test-gpu"], "radiator_position": "side"},
+        {"part_slugs": ["test-storage"] * 21},
+        {"part_slugs": "test-gpu"},
+        None,
+        {"part_slugs": ["test-gpu", "test-gpu"]},
+    ],
+    ids=["bad-rad-pos", "too-many-slugs", "slugs-as-string", "missing-body", "duplicate-gpu"],
+)
+def test_invalid_build_and_analyze_bodies_are_422(client, path, body):
+    if body is None:
+        response = client.post(path)
+    else:
+        response = client.post(path, json=body)
+
+    assert response.status_code == 422
+
+
+def test_invalid_workload_on_builds_is_422(client):
+    response = client.post("/builds", json={"part_slugs": ["test-gpu"], "workload": "mining"})
+
+    assert response.status_code == 422
+
+
+def test_twenty_identical_drives_can_be_saved(client):
+    response = client.post("/builds", json={"part_slugs": ["test-storage"] * 20})
+
+    assert response.status_code == 201
+    assert len(response.json()["parts"]) == 20
+
+
+def test_analyze_does_not_save_a_build(client, engine):
+    response = client.post("/analyze", json={"part_slugs": FULL_BUILD})
+
+    assert response.status_code == 200
+    with Session(engine) as session:
+        assert session.scalars(select(SavedBuild)).all() == []
+
+
+def test_analyze_aio_at_top_reports_radiator_size_error(client):
+    slugs = [s for s in FULL_BUILD if s != "test-cooler"] + ["test-aio"]
+
+    report = client.post("/analyze", json={"part_slugs": slugs, "radiator_position": "top"}).json()
+
+    [result] = [r for r in report["results"] if r["check_id"] == "radiator-size"]
+    assert result["verdict"] == "error"
+    assert "only takes 240 mm" in result["message"]
+    assert report["compatible"] is False
+    assert report["counts"]["error"] >= 1
+
+
+def test_saved_build_preserves_order_and_matches_analyze(client):
+    slugs = list(reversed(FULL_BUILD))
+    created = client.post("/builds", json={"part_slugs": slugs}).json()
+
+    assert [p["slug"] for p in created["parts"]] == slugs
+    saved_report = client.get(f"/builds/{created['slug']}/analyze").json()
+    direct_report = client.post("/analyze", json={"part_slugs": slugs}).json()
+    assert saved_report == direct_report
+
+
+def test_two_builds_get_distinct_slugs(client):
+    first = client.post("/builds", json={"part_slugs": ["test-gpu"]}).json()["slug"]
+    second = client.post("/builds", json={"part_slugs": ["test-gpu"]}).json()["slug"]
+
+    assert first != second
+
+
+def test_saved_aio_build_without_position_reports_missing_choice(client):
+    slugs = [s for s in FULL_BUILD if s != "test-cooler"] + ["test-aio"]
+    created = client.post("/builds", json={"part_slugs": slugs}).json()
+
+    report = client.get(f"/builds/{created['slug']}/analyze").json()
+
+    [result] = [r for r in report["results"] if r["check_id"] == "radiator-size"]
+    assert result["verdict"] == "unknown"
+    assert result["missing_choices"] == ["build.radiator_position"]
+
+
+def test_partial_build_analyze_returns_200_and_incompatible(client):
+    response = client.post("/analyze", json={"part_slugs": ["test-gpu"]})
+
+    assert response.status_code == 200
+    assert response.json()["compatible"] is False
+
+
+def test_list_parts_order_is_deterministic_and_hides_id(client):
+    parts = client.get("/parts").json()
+
+    keys = [(p["category"], p["brand"], p["model"], p["slug"]) for p in parts]
+    assert keys == sorted(keys)
+    assert all("id" not in p for p in parts)
+
+
+def test_404_detail_contains_slug(client):
+    part_resp = client.get("/parts/missing-part-slug")
+    assert part_resp.status_code == 404
+    assert "missing-part-slug" in part_resp.json()["detail"]
+
+    build_resp = client.get("/builds/missing-build-slug")
+    assert build_resp.status_code == 404
+    assert "missing-build-slug" in build_resp.json()["detail"]
+
+
+def test_cors_preflight_allows_configured_origin_and_blocks_others(client):
+    allowed_origin = settings.cors_origins[0]
+    allowed = client.options(
+        "/parts",
+        headers={"Origin": allowed_origin, "Access-Control-Request-Method": "GET"},
+    )
+    assert allowed.headers.get("access-control-allow-origin") == allowed_origin
+
+    blocked = client.options(
+        "/parts",
+        headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "GET"},
+    )
+    assert "access-control-allow-origin" not in blocked.headers

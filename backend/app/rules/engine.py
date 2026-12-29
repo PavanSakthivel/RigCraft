@@ -152,6 +152,17 @@ def run_check(build: Build, item: Check) -> CheckResult | SkippedCheck:
         for part in build.parts_in(category)
     ]
 
+    for field, wanted in item.applies_if.items():
+        chosen = field in BUILD_CHOICES or build.parts_in(split_field(field)[0])
+        value = build.value(field) if chosen else None
+        # A missing part or spec can't show that a check doesn't apply; those end up Unknown.
+        if value is not None and value != wanted:
+            return SkippedCheck(
+                check_id=item.id,
+                title=item.title,
+                reason=f"Only applies when {field} is {wanted}; here it is {value}.",
+            )
+
     missing_parts = [category for category in categories if not build.parts_in(category)]
     if missing_parts:
         return CheckResult(
@@ -165,15 +176,6 @@ def run_check(build: Build, item: Check) -> CheckResult | SkippedCheck:
 
     specs = {field: build.value(field) for field in item.fields}
     missing = [field for field, value in specs.items() if value is None]
-
-    # A missing spec can't show that a check doesn't apply, so those fall through to Unknown.
-    for field, wanted in item.applies_if.items():
-        if field not in missing and specs[field] != wanted:
-            return SkippedCheck(
-                check_id=item.id,
-                title=item.title,
-                reason=f"Only applies when {field} is {wanted}; here it is {specs[field]}.",
-            )
 
     used = [field for field in item.fields if field not in missing]
     blocking = [field for field in missing if field in item.needs or field in item.applies_if]

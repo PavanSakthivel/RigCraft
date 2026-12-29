@@ -1,14 +1,18 @@
 import pytest
+from alembic import command
 from alembic.autogenerate import compare_metadata
+from alembic.config import Config
 from alembic.migration import MigrationContext
-from sqlalchemy import select, text
+from sqlalchemy import inspect, select, text
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 
-from app.catalog import load_catalog
+from app.catalog import CatalogError, load_catalog
+from app.config import BACKEND_DIR
 from app.db import Base
-from app.models import Part
+from app.models import Part, SavedBuild, SavedBuildPart
 from app.schemas.parts import PartRecord
+from app.seed import main as seed_main
 from app.seed import seed_parts
 
 
@@ -126,3 +130,85 @@ def test_real_catalog_seeds_cleanly(engine):
     seed(engine, records)
 
     assert len(all_parts(engine)) == len(records)
+
+
+def test_seed_adds_updates_and_removes_in_one_run(engine):
+    seed(engine, [example_psu("keep"), example_psu("update", wattage_w=750), example_psu("drop")])
+
+    result = seed(
+        engine,
+        [example_psu("keep"), example_psu("update", wattage_w=850), example_psu("add")],
+    )
+
+    assert result.added == ["add"]
+    assert result.updated == ["update"]
+    assert result.removed == ["drop"]
+    assert result.unchanged == 1
+
+
+def test_changing_non_spec_column_marks_part_updated(engine):
+    seed(engine, [example_psu()])
+    changed = example_psu().model_copy(update={"brand": "Other"})
+
+    result = seed(engine, [changed])
+
+    assert result.updated == ["example-psu"]
+    with Session(engine) as session:
+        assert session.scalars(select(Part)).one().brand == "Other"
+
+
+def test_part_to_record_round_trips(engine):
+    psu = example_psu()
+    [catalog_part, *_] = load_catalog()
+    seed(engine, [psu, catalog_part])
+
+    with Session(engine) as session:
+        rows = {p.slug: p for p in session.scalars(select(Part))}
+
+    assert rows[psu.slug].to_record() == psu
+    assert rows[catalog_part.slug].to_record() == catalog_part
+
+
+def test_migrations_downgrade_and_upgrade_round_trip(engine):
+    config = Config(BACKEND_DIR / "alembic.ini")
+    config.set_main_option("sqlalchemy.url", f"sqlite:///{engine.url.database}")
+
+    command.downgrade(config, "base")
+    tables_after_down = set(inspect(engine).get_table_names())
+    assert {"parts", "builds", "build_parts"}.isdisjoint(tables_after_down)
+
+    command.upgrade(config, "head")
+    tables_after_up = set(inspect(engine).get_table_names())
+    assert {"parts", "builds", "build_parts"}.issubset(tables_after_up)
+
+
+def test_seed_main_prints_summary(engine, monkeypatch, capsys):
+    monkeypatch.setattr("app.seed.SessionLocal", sessionmaker(bind=engine))
+    monkeypatch.setattr("app.seed.load_catalog", lambda: [example_psu()])
+
+    seed_main()
+
+    assert "Seeded 1 parts: 1 added" in capsys.readouterr().out
+
+
+def test_seed_main_exits_on_catalog_error(monkeypatch):
+    def broken():
+        raise CatalogError(["x: broken"])
+
+    monkeypatch.setattr("app.seed.load_catalog", broken)
+
+    with pytest.raises(SystemExit, match="x: broken"):
+        seed_main()
+
+
+def test_seed_main_exits_when_deleted_part_is_used_by_saved_build(engine, monkeypatch):
+    seed(engine, [example_psu("in-use")])
+    with Session(engine) as session, session.begin():
+        part = session.scalars(select(Part).where(Part.slug == "in-use")).one()
+        session.add(SavedBuild(slug="abc", parts=[SavedBuildPart(position=0, part=part)]))
+
+    monkeypatch.setattr("app.seed.SessionLocal", sessionmaker(bind=engine))
+    monkeypatch.setattr("app.seed.load_catalog", lambda: [])
+
+    with pytest.raises(SystemExit, match="still used by a saved build"):
+        seed_main()

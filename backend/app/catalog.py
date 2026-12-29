@@ -27,6 +27,9 @@ def load_catalog(directory: Path = CATALOG_DIR) -> list[PartRecord]:
         try:
             raw = yaml.safe_load(path.read_text(encoding="utf-8"))
             part = PartRecord.model_validate(raw)
+        except UnicodeDecodeError:
+            problems.append(f"{name}: not valid UTF-8 text")
+            continue
         except yaml.YAMLError as exc:
             problems.append(f"{name}: not valid YAML ({exc})")
             continue
