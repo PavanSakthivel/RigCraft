@@ -1,0 +1,21 @@
+# Source: Sapphire spec page (spec_source_url), read 2026-12-29 in a browser.
+# "2 slot", "240(L)X 107.1(W)X 44.07 (H)mm", "185W Total Board Power", "Minimum 550 Watt
+# Power Supply", 1 x 8-pin.
+# performance_tier 2: see docs/performance-tiers.md.
+slug: sapphire-pulse-rx-7600-8gb
+category: gpu
+brand: Sapphire
+model: PULSE AMD Radeon RX 7600 8GB GDDR6
+spec_source_url: https://www.sapphiretech.com/en/consumer/pulse-radeon-rx-7600-8g-gddr6
+spec_status: unverified
+verified_at:
+specs:
+  length_mm: 240
+  width_mm: 107.1
+  slot_thickness: 2
+  tbp_w: 185
+  power_connector_type: 8pin
+  recommended_psu_w: 550
+  vram_gb: 8
+  performance_tier: 2
+  gpu_maker: amd
