@@ -1,0 +1,16 @@
+# Source: DeepCool LS720 SE product page (spec_source_url), read 2026-12-29.
+# Radiator "402x120x27 mm", three fans "120x120x25 mm".
+slug: deepcool-ls720-se
+category: cooler
+brand: DeepCool
+model: LS720 SE (360 mm AIO)
+spec_source_url: https://www.deepcool.com/products/Cooling/cpuliquidcoolers/LS720-SE-360mm-Liquid-CPU-Cooler-1851-1700-AM5/2022/16469.shtml
+manual_url: https://www.deepcool.com/download/pdf/LS_SE.pdf
+spec_status: unverified
+verified_at:
+specs:
+  cooler_type: aio
+  supported_sockets: [LGA1851, LGA1700, LGA1200, LGA1151, LGA1150, LGA1155, AM5, AM4]
+  radiator_size_mm: 360
+  radiator_thickness_mm: 27
+  fan_thickness_mm: 25

@@ -1,0 +1,15 @@
+# Source: Samsung's 990 EVO Plus data sheet (spec_source_url), read 2026-12-29:
+# "PCIe 4.0 x4 / 5.0 x2 NVMe 2.0", "M.2 (2280)". Product page: samsung.com MZ-V9S1T0B.
+# pcie_gen is 4 because ordinary M.2 slots are x4; it runs Gen5 only in x2 mode.
+slug: samsung-990-evo-plus-1tb
+category: storage
+brand: Samsung
+model: 990 EVO Plus 1TB (MZ-V9S1T0B)
+spec_source_url: https://download.semiconductor.samsung.com/resources/data-sheet/samsung_nvme_ssd_990_evo_plus_datasheet_rev.1.0_10139908980019.pdf
+spec_status: unverified
+verified_at:
+specs:
+  interface: nvme
+  form_factor: m2_2280
+  capacity_gb: 1000
+  pcie_gen: 4

@@ -1,0 +1,17 @@
+# Source: Intel's specifications page (spec_source_url), read 2026-12-29.
+# Intel lists the socket as FCLGA1700; boards call it LGA1700 (the check treats them as one).
+# No integrated graphics: Intel's "F" models have none, so a build with it needs a GPU.
+# performance_tier 2: Core i5 under docs/performance-tiers.md.
+slug: intel-core-i5-14400f
+category: cpu
+brand: Intel
+model: Core i5-14400F
+spec_source_url: https://www.intel.com/content/www/us/en/products/sku/236777/intel-core-i5-processor-14400f-20m-cache-up-to-4-70-ghz/specifications.html
+spec_status: unverified   # check every value against the page, then set verified + date
+verified_at:
+specs:
+  socket: LGA1700
+  tdp_w: 65                  # "Processor Base Power"
+  max_turbo_power_w: 148     # "Maximum Turbo Power"
+  memory_types_supported: [ddr5, ddr4]   # DDR5 up to 4800 MT/s, DDR4 up to 3200 MT/s
+  performance_tier: 2

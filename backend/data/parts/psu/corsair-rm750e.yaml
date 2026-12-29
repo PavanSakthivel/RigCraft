@@ -1,0 +1,16 @@
+# Source: Corsair RM750e product page, CP-9020262 (spec_source_url), read 2026-12-29.
+# Corsair prints "Dimensions 140x150x86" without saying which is length. ATX units are
+# always 150 mm wide and 86 mm tall, so the length is 140 mm (the page also calls it
+# "Shorter than the traditional power supply"). Check this against the manual.
+slug: corsair-rm750e
+category: psu
+brand: Corsair
+model: RM750e (CP-9020262)
+spec_source_url: https://www.corsair.com/us/en/p/psu/cp-9020262-na/rm750e-fully-modular-low-noise-atx-power-supply-cp-9020262-na
+spec_status: unverified
+verified_at:
+specs:
+  wattage_w: 750
+  length_mm: 140
+  atx_version: "3.1"
+  has_native_12v2x6: true   # "12V-2x6 (12+4) Pin" cable included

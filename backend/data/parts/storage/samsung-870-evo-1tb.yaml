@@ -1,0 +1,13 @@
+# Source: Samsung product page for MZ-77E1T0B (spec_source_url), read 2026-12-29:
+# "SATA III", "SATA 2.5 inch", 1 TB.
+slug: samsung-870-evo-1tb
+category: storage
+brand: Samsung
+model: 870 EVO 1TB (MZ-77E1T0B)
+spec_source_url: https://www.samsung.com/us/computing/memory-storage/solid-state-drives/870-evo-sata-2-5-ssd-1tb-mz-77e1t0b-am/
+spec_status: unverified
+verified_at:
+specs:
+  interface: sata
+  form_factor: 2.5in
+  capacity_gb: 1000

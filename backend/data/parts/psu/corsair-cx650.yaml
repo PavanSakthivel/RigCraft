@@ -1,0 +1,14 @@
+# Source: Corsair CX650 product page, CP-9020278 (spec_source_url), read 2026-12-29.
+# "Compact 125mm length", "ATX12V Version v2.31", no 12V-2x6 cable (two 6+2 pin PCIe).
+slug: corsair-cx650
+category: psu
+brand: Corsair
+model: CX650 (CP-9020278)
+spec_source_url: https://www.corsair.com/us/en/p/psu/cp-9020278-na/cx-series-cx650-650-watt-80-plus-bronze-atx-power-supply-cp-9020278-na
+spec_status: unverified
+verified_at:
+specs:
+  wattage_w: 650
+  length_mm: 125
+  atx_version: "2.x"
+  has_native_12v2x6: false

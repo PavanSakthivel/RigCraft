@@ -1,0 +1,14 @@
+# Source: Corsair product page for CMK32GX5M2B6000C30 (spec_source_url), read 2026-12-29.
+# Not published: module height, so the cooler RAM-clearance check will show Unknown.
+slug: corsair-vengeance-ddr5-6000-c30-32gb
+category: ram
+brand: Corsair
+model: VENGEANCE 32GB (2x16GB) DDR5 6000 CL30 (CMK32GX5M2B6000C30)
+spec_source_url: https://www.corsair.com/us/en/p/memory/cmk32gx5m2b6000c30/vengeance-32gb-2x16gb-ddr5-dram-6000mts-cl30-memory-kit-black-cmk32gx5m2b6000c30
+spec_status: unverified
+verified_at:
+specs:
+  memory_type: ddr5
+  modules_count: 2
+  capacity_gb: 32
+  speed_mts: 6000   # "Tested Speed"
