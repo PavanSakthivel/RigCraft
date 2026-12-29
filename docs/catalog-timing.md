@@ -25,3 +25,4 @@ are left out, never guessed.
 | samsung-870-evo-1tb | batched | nothing |
 | deepcool-ak400 | batched | RAM clearance not published |
 | deepcool-ls720-se | batched | nothing |
+| corsair-rm750e | batched | dimensions printed without axis labels; length inferred as 140 mm |
