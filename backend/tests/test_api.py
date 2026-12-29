@@ -1,0 +1,210 @@
+"""The parts, builds and analyze endpoints, against a throwaway migrated database."""
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.db import get_db
+from app.main import app
+from app.models import SavedBuild
+from app.schemas.parts import PartRecord
+from app.seed import seed_parts
+
+SPECS = {
+    "cpu": {
+        "socket": "AM5",
+        "tdp_w": 105,
+        "memory_types_supported": ["ddr5"],
+        "performance_tier": 3,
+    },
+    "motherboard": {
+        "socket": "AM5",
+        "chipset": "B650",
+        "form_factor": "atx",
+        "memory_type": "ddr5",
+        "ram_slots": 4,
+        "m2_slots": 2,
+    },
+    "ram": {"memory_type": "ddr5", "modules_count": 2, "capacity_gb": 32, "speed_mts": 6000},
+    "gpu": {
+        "length_mm": 280,
+        "width_mm": 120,
+        "slot_thickness": 2.5,
+        "tbp_w": 220,
+        "power_connector_type": "8pin",
+        "recommended_psu_w": 650,
+        "vram_gb": 12,
+        "performance_tier": 3,
+    },
+    "storage": {"interface": "nvme", "form_factor": "m2_2280", "capacity_gb": 1000, "pcie_gen": 4},
+    "cooler": {"cooler_type": "air", "supported_sockets": ["AM5"], "height_mm": 150},
+    "psu": {"wattage_w": 750, "length_mm": 150, "atx_version": "3.1", "has_native_12v2x6": True},
+    "case": {
+        "supported_form_factors": ["atx"],
+        "max_gpu_length_mm": 350,
+        "max_cooler_height_mm": 170,
+        "max_psu_length_mm": 200,
+        "front_radiator_sizes_mm": [240, 360],
+        "top_radiator_sizes_mm": [240],
+    },
+}
+FULL_BUILD = [f"test-{category}" for category in SPECS]
+
+
+def record(category, slug=None, **specs):
+    return PartRecord.model_validate(
+        {
+            "slug": slug or f"test-{category}",
+            "category": category,
+            "brand": "Example",
+            "model": f"Test {category}",
+            "spec_source_url": f"https://example.com/{category}",
+            "manual_url": "https://example.com/manual",
+            "spec_status": "unverified",
+            "specs": SPECS[category] | specs,
+        }
+    )
+
+
+CATALOG = [record(category) for category in SPECS] + [
+    record("gpu", "test-gpu-2"),
+    record("cooler", "test-aio", cooler_type="aio", height_mm=None, radiator_size_mm=360),
+]
+
+
+@pytest.fixture
+def client(engine):
+    with Session(engine) as session, session.begin():
+        seed_parts(session, CATALOG)
+
+    def test_db():
+        with Session(engine, autoflush=False, expire_on_commit=False) as session:
+            yield session
+
+    app.dependency_overrides[get_db] = test_db
+    yield TestClient(app)
+    app.dependency_overrides.clear()
+
+
+def test_list_parts_filtered_by_category(client):
+    response = client.get("/parts", params={"category": "gpu"})
+
+    assert response.status_code == 200
+    assert [p["slug"] for p in response.json()] == ["test-gpu", "test-gpu-2"]
+
+
+def test_list_all_parts(client):
+    assert len(client.get("/parts").json()) == len(CATALOG)
+
+
+def test_get_one_part_includes_status_and_leaves_unpublished_specs_out(client):
+    part = client.get("/parts/test-cpu").json()
+
+    assert part["spec_status"] == "unverified"
+    assert part["specs"]["socket"] == "AM5"
+    assert "max_turbo_power_w" not in part["specs"]
+
+
+def test_unknown_part_is_404(client):
+    assert client.get("/parts/no-such-part").status_code == 404
+
+
+def test_unknown_category_is_422(client):
+    assert client.get("/parts", params={"category": "monitor"}).status_code == 422
+
+
+def test_saved_build_round_trips(client):
+    created = client.post("/builds", json={"part_slugs": FULL_BUILD, "workload": "gaming_1440p"})
+    assert created.status_code == 201
+    slug = created.json()["slug"]
+    assert len(slug) == 8
+
+    fetched = client.get(f"/builds/{slug}").json()
+
+    assert fetched["workload"] == "gaming_1440p"
+    assert [p["slug"] for p in fetched["parts"]] == FULL_BUILD
+    assert fetched == created.json()
+    assert fetched["created_at"].endswith("Z")
+
+
+def test_two_identical_drives_can_be_saved(client):
+    slugs = ["test-storage", "test-storage"]
+
+    slug = client.post("/builds", json={"part_slugs": slugs}).json()["slug"]
+
+    assert [p["slug"] for p in client.get(f"/builds/{slug}").json()["parts"]] == slugs
+
+
+def test_two_gpus_are_rejected(client, engine):
+    response = client.post("/builds", json={"part_slugs": ["test-gpu", "test-gpu-2"]})
+
+    assert response.status_code == 422
+    assert "only have one gpu" in response.json()["detail"]
+    with Session(engine) as session:
+        assert session.scalars(select(SavedBuild)).all() == []
+
+
+@pytest.mark.parametrize("path", ["/builds", "/analyze"])
+def test_unknown_part_in_a_list_is_422_and_named(client, path):
+    response = client.post(path, json={"part_slugs": ["test-gpu", "made-up-gpu"]})
+
+    assert response.status_code == 422
+    assert "made-up-gpu" in response.json()["detail"]
+
+
+@pytest.mark.parametrize("body", [{"part_slugs": []}, {"part_slugs": ["test-gpu"], "x": 1}])
+def test_bad_request_bodies_are_422(client, body):
+    assert client.post("/builds", json=body).status_code == 422
+
+
+def test_unknown_build_is_404(client):
+    assert client.get("/builds/nope").status_code == 404
+    assert client.get("/builds/nope/analyze").status_code == 404
+
+
+def test_analyze_a_full_build_that_fits(client):
+    report = client.post("/analyze", json={"part_slugs": FULL_BUILD}).json()
+
+    assert report["compatible"] is True
+    assert report["counts"]["pass"] == len(report["results"]) > 0
+
+
+def test_analyze_gives_unknown_not_pass_when_a_spec_is_missing(client):
+    """test-case doesn't publish a GPU limit with a front radiator, and test-aio has no
+    published thickness, so the front-radiator check can't run."""
+    slugs = [s for s in FULL_BUILD if s != "test-cooler"] + ["test-aio"]
+
+    report = client.post("/analyze", json={"part_slugs": slugs, "radiator_position": "front"})
+
+    report = report.json()
+    [result] = [r for r in report["results"] if r["check_id"] == "gpu-length-front-radiator"]
+    assert result["verdict"] == "unknown"
+    assert "cooler.radiator_thickness_mm" in result["missing_fields"]
+    assert report["compatible"] is False
+
+
+def test_saved_build_analysis_uses_its_radiator_position(client):
+    created = client.post(
+        "/builds", json={"part_slugs": FULL_BUILD, "radiator_position": "top"}
+    ).json()
+
+    report = client.get(f"/builds/{created['slug']}/analyze").json()
+
+    assert report["compatible"] is True  # air cooler: radiator checks don't apply
+    assert {s["check_id"] for s in report["not_applicable"]} == {
+        "radiator-size",
+        "gpu-length-front-radiator",
+    }
+
+
+def test_seed_cannot_remove_a_part_that_a_saved_build_uses(client, engine):
+    client.post("/builds", json={"part_slugs": ["test-gpu-2"]})
+    without_it = [r for r in CATALOG if r.slug != "test-gpu-2"]
+
+    with pytest.raises(IntegrityError, match="FOREIGN KEY"):
+        with Session(engine) as session, session.begin():
+            seed_parts(session, without_it)
+
+    assert client.get("/parts/test-gpu-2").status_code == 200

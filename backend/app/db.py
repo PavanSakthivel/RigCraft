@@ -1,7 +1,9 @@
 """Database engine, session factory and the base class for all models."""
 
 from collections.abc import Iterator
+from typing import Annotated
 
+from fastapi import Depends
 from sqlalchemy import Engine, MetaData, create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
@@ -57,3 +59,7 @@ def get_db() -> Iterator[Session]:
         yield db
     finally:
         db.close()
+
+
+# Use as a route parameter type: `def route(db: DbSession)`.
+DbSession = Annotated[Session, Depends(get_db)]

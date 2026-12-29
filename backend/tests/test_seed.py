@@ -1,15 +1,12 @@
 import pytest
-from alembic import command
 from alembic.autogenerate import compare_metadata
-from alembic.config import Config
 from alembic.migration import MigrationContext
 from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.catalog import load_catalog
-from app.config import BACKEND_DIR
-from app.db import Base, make_engine
+from app.db import Base
 from app.models import Part
 from app.schemas.parts import PartRecord
 from app.seed import seed_parts
@@ -29,19 +26,6 @@ def example_psu(slug="example-psu", **spec_changes):
             "specs": specs,
         }
     )
-
-
-@pytest.fixture
-def engine(tmp_path):
-    """A fresh SQLite file, built by running the real Alembic migrations."""
-    url = f"sqlite:///{(tmp_path / 'test.db').as_posix()}"
-    config = Config(BACKEND_DIR / "alembic.ini")
-    config.set_main_option("sqlalchemy.url", url)
-    command.upgrade(config, "head")
-
-    test_engine = make_engine(url)
-    yield test_engine
-    test_engine.dispose()
 
 
 def seed(engine, records):
