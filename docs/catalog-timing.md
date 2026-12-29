@@ -27,3 +27,4 @@ are left out, never guessed.
 | deepcool-ls720-se | batched | nothing |
 | corsair-rm750e | batched | dimensions printed without axis labels; length inferred as 140 mm |
 | corsair-cx650 | batched | first URL tried was the CX750 page |
+| lian-li-a3-matx | batched | manual is on Google Drive and couldn't be opened; no front radiator mount listed; included fans not published |
