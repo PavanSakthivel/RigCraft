@@ -19,3 +19,4 @@ are left out, never guessed.
 | asus-prime-b760m-a-wifi | batched | same manual-button issue; DDR4 'D4' board shares the name |
 | corsair-vengeance-ddr5-6000-c30-32gb | batched | module height not published |
 | corsair-vengeance-ddr5-5600-c36-32gb | batched | module height not published; Kingston's site refused, so swapped to this kit |
+| asus-dual-rtx-5060-oc-8gb | batched | ASUS gives no board power; used NVIDIA's reference figure |
