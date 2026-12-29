@@ -17,3 +17,4 @@ are left out, never guessed.
 | intel-core-i5-14400f | batched | nothing; Intel's page has every field |
 | asus-tuf-gaming-b650-plus-wifi | batched | manual PDF link is behind a button, so the manual download page is linked |
 | asus-prime-b760m-a-wifi | batched | same manual-button issue; DDR4 'D4' board shares the name |
+| corsair-vengeance-ddr5-6000-c30-32gb | batched | module height not published |
