@@ -507,3 +507,30 @@ def test_bad_stock_cooler_choices_are_422(client, slugs, message):
     response = client.post("/analyze", json={"part_slugs": slugs, "stock_cooler": True})
     assert response.status_code == 422
     assert message in response.json()["detail"]
+
+
+def test_recommend_picks_a_build_from_the_catalog(client):
+    response = client.post("/recommend", json={"use_case": "everyday", "level": "entry"})
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["found"] is True
+    assert {p["slug"] for p in body["picks"]} >= set(body["part_slugs"])
+    assert body["report"]["counts"]["error"] == 0
+    # Every pick can be opened in the builder: the slugs are real parts.
+    analyzed = client.post(
+        "/analyze", json={"part_slugs": body["part_slugs"], "stock_cooler": body["stock_cooler"]}
+    )
+    assert analyzed.status_code == 200
+
+
+@pytest.mark.parametrize(
+    "answers",
+    [
+        {"use_case": "everyday", "level": "budget"},  # levels, not money
+        {"use_case": "everyday", "level": "entry", "price_inr": 80000},
+        {"use_case": "everyday", "level": "entry", "storage_gb": 10},
+    ],
+)
+def test_recommend_rejects_answers_it_does_not_take(client, answers):
+    assert client.post("/recommend", json=answers).status_code == 422
