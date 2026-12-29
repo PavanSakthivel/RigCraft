@@ -1,0 +1,16 @@
+# Source: Thermalright's Assassin X 120 Refined SE page (spec_source_url), read 2026-12-29 in a browser.
+# Heatsink "L120 mm x W46 mm x H148 mm"; one 120 mm TL-C12C fan. Like the Peerless Assassin,
+# the page gives the heatsink's height, not the height with the fan; check the manual drawing.
+# Sockets: "Intel:115x/1200/1700/1851", "AMD:AM4/AM5". Not published: RAM clearance.
+slug: thermalright-assassin-x-120-refined-se
+category: cooler
+brand: Thermalright
+model: Assassin X 120 Refined SE
+spec_source_url: https://www.thermalright.com/product/assassin-x-120-refined-se/
+manual_url: https://download.thermalright.com/manuals/ASSASSINX120REFINEDSE.pdf
+spec_status: unverified
+verified_at:
+specs:
+  cooler_type: air
+  supported_sockets: [LGA1851, LGA1700, LGA1200, LGA1151, LGA1150, LGA1155, AM5, AM4]
+  height_mm: 148
