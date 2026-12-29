@@ -3,12 +3,15 @@
 import pytest
 
 from app.advisor.airflow import airflow_checklist
+from app.advisor.presets import available_presets, load_presets
 from app.advisor.sizing import size_psu, size_ups
 from app.advisor.workload import workload_guide
-from app.rules.engine import Build
+from app.catalog import load_catalog
+from app.rules import CHECKS
+from app.rules.engine import Build, run_checks
 from app.schemas.analysis import RadiatorPosition, Verdict
 from app.schemas.builds import Workload
-from app.schemas.parts import Category, PartRecord
+from app.schemas.parts import Category, PartRecord, SpecStatus
 
 FILLER = {
     "cpu": {
@@ -300,3 +303,57 @@ def test_every_workload_has_minimums_and_no_percentages_anywhere():
         guide = workload_guide(Build([part("cpu"), part("gpu"), part("ram")]), workload)
         text = " ".join([guide.label, guide.balance or ""] + [x.message for x in guide.lines])
         assert "%" not in text and "fps" not in text.lower()
+
+
+# Presets ------------------------------------------------------------------------------
+
+CATALOG = {record.slug: record for record in load_catalog()}
+PRESETS = load_presets()
+
+
+def test_presets_use_only_catalog_parts():
+    assert PRESETS
+    for preset in PRESETS:
+        assert [s for s in preset.part_slugs if s not in CATALOG] == [], preset.slug
+    assert len({p.slug for p in PRESETS}) == len(PRESETS)
+
+
+@pytest.mark.parametrize("preset", PRESETS, ids=lambda p: p.slug)
+def test_every_preset_passes_all_checks_and_its_workload_guide(preset):
+    build = Build([CATALOG[s] for s in preset.part_slugs], preset.radiator_position)
+
+    report = run_checks(build, CHECKS)
+    guide = workload_guide(build, preset.workload)
+
+    assert report.compatible, [r.check_id for r in report.results if r.verdict is not Verdict.PASS]
+    assert all(line.verdict is Verdict.PASS for line in guide.lines)
+
+
+def test_presets_stay_hidden_until_every_part_is_verified():
+    statuses = {slug: record.spec_status for slug, record in CATALOG.items()}
+
+    result = available_presets(PRESETS, statuses)
+
+    assert result.presets == []  # every catalog part is unverified today
+    assert {h.slug for h in result.hidden} == {p.slug for p in PRESETS}
+    assert "Not available yet" in result.pricing
+
+
+def test_a_preset_shows_once_its_parts_are_verified():
+    preset = PRESETS[0]
+    statuses = {slug: SpecStatus.VERIFIED for slug in preset.part_slugs}
+
+    result = available_presets([preset], statuses)
+
+    assert result.presets == [preset]
+    assert result.hidden == []
+
+
+def test_one_unverified_part_hides_the_preset_and_is_named():
+    preset = PRESETS[0]
+    statuses = {slug: SpecStatus.VERIFIED for slug in preset.part_slugs}
+    statuses[preset.part_slugs[0]] = SpecStatus.UNVERIFIED
+
+    [hidden] = available_presets([preset], statuses).hidden
+
+    assert hidden.unverified_parts == [preset.part_slugs[0]]

@@ -2,7 +2,8 @@
 
 from pydantic import BaseModel, ConfigDict
 
-from app.schemas.analysis import Verdict
+from app.schemas.analysis import RadiatorPosition, Verdict
+from app.schemas.builds import Workload
 from app.schemas.parts import Category
 
 
@@ -73,3 +74,31 @@ class WorkloadGuide(BaseModel):
         "https://www.youtube.com/@Hardwareunboxed",
     ]
     message: str | None = None
+
+
+class Preset(BaseModel):
+    """One starter build from data/presets.yaml."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    slug: str
+    name: str
+    workload: Workload
+    description: str
+    radiator_position: RadiatorPosition | None = None
+    part_slugs: list[str]
+
+
+class HiddenPreset(BaseModel):
+    slug: str
+    name: str
+    unverified_parts: list[str]
+
+
+class PresetList(BaseModel):
+    presets: list[Preset]
+    hidden: list[HiddenPreset]  # shown once every part in them is verified
+    pricing: str = (
+        "Not available yet: preset totals will come from real price snapshots, with their "
+        "date, once the price tracker is running."
+    )
