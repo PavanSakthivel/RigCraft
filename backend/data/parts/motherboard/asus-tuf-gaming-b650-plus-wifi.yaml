@@ -1,0 +1,19 @@
+# Source: ASUS tech specs page (spec_source_url), read 2026-12-29.
+# manual_url is ASUS's manual download page: the PDF link itself is behind a button.
+# Not about SATA, so m2_sata_sharing_notes is left out: the page says M.2_3 shares
+# bandwidth with PCIEX16_2, which is suspended once M.2_3 is used.
+slug: asus-tuf-gaming-b650-plus-wifi
+category: motherboard
+brand: ASUS
+model: TUF GAMING B650-PLUS WIFI
+spec_source_url: https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-b650-plus-wifi/techspec/
+manual_url: https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-b650-plus-wifi/helpdesk_manual?model2Name=TUF-GAMING-B650-PLUS-WIFI
+spec_status: unverified
+verified_at:
+specs:
+  socket: AM5
+  chipset: B650
+  form_factor: atx
+  memory_type: ddr5
+  ram_slots: 4
+  m2_slots: 3
