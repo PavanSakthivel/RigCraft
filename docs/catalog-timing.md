@@ -1,0 +1,16 @@
+# Catalog timing log
+
+The plan's biggest risk is how long it takes to enter parts by hand (Phase 1, step 5:
+time the parts, then decide whether 40-60 is realistic).
+
+**These times are Claude's, not a person's.** Claude read the maker pages through a
+fetch tool, several at once, so the per-part minutes below are the total research time
+split across parts. They don't tell you how long Pavan would take with a browser.
+Timing a few parts yourself is the real test.
+
+Every value comes from the maker's page in `spec_source_url`; specs not printed there
+are left out, never guessed.
+
+| Part | Minutes | Hard to find / left out |
+| --- | --- | --- |
+| lian-li-lancool-216 (step 1) | not timed | GPU length with front radiator, radiator thickness limits |
