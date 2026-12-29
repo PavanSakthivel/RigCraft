@@ -187,3 +187,43 @@ export interface PresetList {
   hidden: HiddenPreset[];
   pricing?: string;
 }
+
+// The "Help me choose" questionnaire (backend/app/schemas/recommend.py).
+export const USE_CASES = { everyday: "Everyday and office", ...WORKLOADS } as const;
+export type UseCase = keyof typeof USE_CASES;
+export type Level = "entry" | "mid" | "high";
+export type CpuBrand = "any" | "amd" | "intel";
+export type GpuBrand = "any" | "nvidia" | "amd" | "intel";
+export type CaseSize = "any" | "mid_tower" | "compact" | "small";
+export type Cooling = "any" | "stock" | "air" | "liquid";
+
+export interface RecommendIn {
+  use_case: UseCase;
+  level: Level;
+  cpu_brand: CpuBrand;
+  gpu_brand: GpuBrand;
+  case_size: CaseSize;
+  cooling: Cooling;
+  storage_gb: number;
+}
+
+export interface Pick {
+  category: Category;
+  slug: string;
+  name: string;
+  spec_status: SpecStatus;
+  reason: string;
+}
+
+export interface Recommendation {
+  found: boolean;
+  message: string;
+  part_slugs: string[];
+  stock_cooler: boolean;
+  radiator_position: RadiatorPosition | null;
+  workload: Workload | null;
+  picks: Pick[];
+  unmet: string[];
+  notes: string[];
+  report: BuildReport | null;
+}

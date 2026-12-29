@@ -140,3 +140,79 @@ describe("builder", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(/Is the backend running/);
   });
 });
+
+describe("help me choose", () => {
+  const RECOMMENDATION = {
+    found: true,
+    message: "An entry-level build for everyday and office use, chosen from RigCraft's catalog. Every check passes.",
+    part_slugs: ["cpu-boxed", "case-a", "ssd-a"],
+    stock_cooler: true,
+    radiator_position: null,
+    workload: null,
+    picks: [
+      { category: "cpu", slug: "cpu-boxed", name: "Example cpu-boxed", spec_status: "unverified", reason: "Tier 1 CPU." },
+      {
+        category: "cooler",
+        slug: "cpu-boxed--stock-cooler",
+        name: "Example AMD Wraith Stealth",
+        spec_status: "unverified",
+        reason: "The cooler that comes in the CPU box.",
+      },
+    ],
+    unmet: ["You asked for a small (Mini-ITX) case, but none in the catalog works with your other answers."],
+    notes: ["2 of these parts have specs no one has checked against the maker's page yet."],
+    report: null,
+  };
+
+  it("sends the answers, explains each pick and opens the result in the builder", async () => {
+    const user = userEvent.setup();
+    const api = setup("/choose", { "POST /recommend": () => RECOMMENDATION });
+
+    await user.click(await screen.findByLabelText("Everyday and office"));
+    await user.click(screen.getByLabelText("Entry: does the job"));
+    await user.click(screen.getByLabelText("Small (Mini-ITX)"));
+    await user.click(screen.getByLabelText("The cooler in the CPU box"));
+    await user.click(screen.getByRole("button", { name: "Recommend a build" }));
+
+    expect(api.calls.find((c) => c.path === "/recommend")?.body).toEqual({
+      use_case: "everyday",
+      level: "entry",
+      cpu_brand: "any",
+      gpu_brand: "any",
+      case_size: "small",
+      cooling: "stock",
+      storage_gb: 1000,
+    });
+    expect(await screen.findByTestId("recommend-message")).toHaveTextContent("Every check passes.");
+    expect(screen.getByText("The cooler that comes in the CPU box.")).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Answers that couldn't be met" })).toHaveTextContent("small (Mini-ITX)");
+    expect(screen.getAllByText("Unverified specs")).toHaveLength(2);
+    expect(document.body.textContent).not.toMatch(/₹|%|fps/i);
+
+    await user.click(screen.getByRole("button", { name: "Open in the builder" }));
+
+    expect(await screen.findByLabelText("CPU")).toHaveValue("cpu-boxed");
+    expect(screen.getByLabelText("Case")).toHaveValue("case-a");
+    expect(screen.getByTestId("stock-cooler")).toHaveTextContent("AMD Wraith Stealth");
+    await waitFor(() => {
+      const last = api.calls.filter((c) => c.path === "/analyze").at(-1);
+      expect(last?.body).toEqual({
+        part_slugs: ["cpu-boxed", "case-a", "ssd-a"],
+        radiator_position: null,
+        stock_cooler: true,
+      });
+    });
+  });
+
+  it("says so plainly when no build can be found", async () => {
+    const user = userEvent.setup();
+    setup("/choose", {
+      "POST /recommend": () => ({ ...RECOMMENDATION, found: false, message: "RigCraft's catalog has no combination.", picks: [], unmet: [], notes: [] }),
+    });
+
+    await user.click(await screen.findByRole("button", { name: "Recommend a build" }));
+
+    expect(await screen.findByTestId("recommend-message")).toHaveTextContent("no combination");
+    expect(screen.queryByRole("button", { name: "Open in the builder" })).not.toBeInTheDocument();
+  });
+});

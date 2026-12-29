@@ -9,6 +9,8 @@ import type {
   Part,
   PartChoice,
   PresetList,
+  Recommendation,
+  RecommendIn,
   SavedBuild,
   SetupAdvice,
 } from "./types";
@@ -76,4 +78,5 @@ export const api = {
     settings: { monitor_w?: number | null; ups_power_factor?: number; ups_runtime_margin?: number } = {},
   ) => request<SetupAdvice>(`/builds/${q(slug)}/advise` + query(settings)),
   presets: () => request<PresetList>("/presets"),
+  recommend: (answers: RecommendIn) => request<Recommendation>("/recommend", answers),
 };
