@@ -21,3 +21,4 @@ are left out, never guessed.
 | corsair-vengeance-ddr5-5600-c36-32gb | batched | module height not published; Kingston's site refused, so swapped to this kit |
 | asus-dual-rtx-5060-oc-8gb | batched | ASUS gives no board power; used NVIDIA's reference figure |
 | asus-dual-rtx-5060-ti-oc-16gb | batched | no board power from ASUS (NVIDIA's figure used); replaces an RX 9060 XT because AMD's site timed out |
+| samsung-990-evo-plus-1tb | batched | product page omits M.2 size; read the PDF data sheet. WD and Crucial pages failed first |
