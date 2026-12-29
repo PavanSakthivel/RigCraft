@@ -6,6 +6,7 @@ from sqlalchemy import JSON, Date, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
+from app.schemas.parts import PartRecord
 
 
 class Part(Base):
@@ -26,3 +27,19 @@ class Part(Base):
     # The category's spec block, already validated by PartRecord. Fields the maker
     # doesn't publish are simply missing from this dict, never stored as 0.
     specs: Mapped[dict] = mapped_column(JSON)
+
+    def to_record(self) -> PartRecord:
+        """Rebuild the validated PartRecord, which is what the rules engine checks."""
+        return PartRecord.model_validate(
+            {
+                "slug": self.slug,
+                "category": self.category,
+                "brand": self.brand,
+                "model": self.model,
+                "spec_source_url": self.spec_source_url,
+                "manual_url": self.manual_url,
+                "spec_status": self.spec_status,
+                "verified_at": self.verified_at,
+                "specs": self.specs,
+            }
+        )

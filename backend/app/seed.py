@@ -11,6 +11,7 @@ removes parts whose file was deleted. Running it twice changes nothing.
 from dataclasses import dataclass, field
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.catalog import CatalogError, load_catalog
@@ -79,8 +80,14 @@ def main() -> None:
     except CatalogError as exc:
         raise SystemExit(str(exc)) from None
 
-    with SessionLocal() as session, session.begin():
-        result = seed_parts(session, records)
+    try:
+        with SessionLocal() as session, session.begin():
+            result = seed_parts(session, records)
+    except IntegrityError:
+        raise SystemExit(
+            "Nothing was changed: a part whose YAML file was deleted is still used by a "
+            "saved build. Put the file back, or remove that part from the builds first."
+        ) from None
 
     print(
         f"Seeded {len(records)} parts: {len(result.added)} added, "
