@@ -22,6 +22,7 @@ export const PARTS: Part[] = [
   part("cooler", "air-a", { cooler_type: "air" }),
   part("cooler", "aio-a", { cooler_type: "aio" }),
   part("case", "case-a"),
+  part("cpu", "cpu-boxed", { cooler_included: true, included_cooler: "AMD Wraith Stealth" }),
 ];
 
 export function report(overrides: Partial<BuildReport> = {}): BuildReport {

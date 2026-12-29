@@ -9,6 +9,7 @@ spec_status: unverified
 verified_at:
 specs:
   wattage_w: 650
+  form_factor: atx
   length_mm: 125
   atx_version: "2.x"
   has_native_12v2x6: false

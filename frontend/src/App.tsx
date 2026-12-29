@@ -59,8 +59,11 @@ function SavedBuild({ parts }: { parts: Part[] }) {
   const initial = selectionFrom(
     build.data.parts.map((p) => p.slug),
     bySlug,
-    build.data.radiator_position,
-    build.data.workload,
+    {
+      radiatorPosition: build.data.radiator_position,
+      workload: build.data.workload,
+      stockCooler: build.data.stock_cooler,
+    },
   );
   return (
     <>

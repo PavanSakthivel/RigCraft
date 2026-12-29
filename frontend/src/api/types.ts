@@ -85,6 +85,8 @@ export interface BuildReport {
 export interface PartChoice {
   part_slugs: string[];
   radiator_position?: RadiatorPosition | null;
+  /** Use the cooler in the CPU's box instead of a cooler part. */
+  stock_cooler?: boolean;
 }
 
 export interface BuildIn extends PartChoice {
@@ -95,6 +97,7 @@ export interface SavedBuild {
   slug: string;
   workload: Workload | null;
   radiator_position: RadiatorPosition | null;
+  stock_cooler: boolean;
   created_at: string;
   parts: Part[];
 }
@@ -169,6 +172,7 @@ export interface Preset {
   workload: Workload;
   description: string;
   radiator_position?: RadiatorPosition | null;
+  stock_cooler?: boolean;
   part_slugs: string[];
 }
 

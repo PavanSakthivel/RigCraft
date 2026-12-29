@@ -20,3 +20,4 @@ specs:
   recommended_psu_w: 550
   vram_gb: 8
   performance_tier: 2
+  gpu_maker: nvidia

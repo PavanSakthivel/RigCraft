@@ -17,7 +17,10 @@ describe("selection", () => {
   });
 
   it("rebuilds a selection from slugs, skipping unknown ones", () => {
-    const selection = selectionFrom(["cpu-a", "ssd-a", "ssd-b", "gone"], bySlug, "top", "gaming_4k");
+    const selection = selectionFrom(["cpu-a", "ssd-a", "ssd-b", "gone"], bySlug, {
+      radiatorPosition: "top",
+      workload: "gaming_4k",
+    });
 
     expect(selection.single).toEqual({ cpu: "cpu-a" });
     expect(selection.storage).toEqual(["ssd-a", "ssd-b"]);

@@ -19,5 +19,6 @@ specs:
   max_gpu_length_mm: 415
   max_cooler_height_mm: 165
   max_psu_length_mm: 220   # ATX/SFX/SFX-L
+  supported_psu_form_factors: [atx, sfx, sfx_l]
   front_radiator_sizes_mm: []
   top_radiator_sizes_mm: [240, 360]

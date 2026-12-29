@@ -20,6 +20,7 @@ def example_gpu(**changes):
             "tbp_w": 220,
             "power_connector_type": "8pin",
             "recommended_psu_w": 650,
+            "gpu_maker": "nvidia",
             "vram_gb": 12,
             "performance_tier": 3,
         },
@@ -90,6 +91,7 @@ def test_case_without_manual_is_rejected(tmp_path):
             "max_gpu_length_mm": 360,
             "max_cooler_height_mm": 165,
             "max_psu_length_mm": 180,
+            "supported_psu_form_factors": ["atx"],
             "front_radiator_sizes_mm": [240, 360],
             "top_radiator_sizes_mm": [240],
         },
@@ -113,6 +115,7 @@ def test_unpublished_optional_spec_stays_empty(tmp_path):
             "max_gpu_length_mm": 360,
             "max_cooler_height_mm": 165,
             "max_psu_length_mm": 180,
+            "supported_psu_form_factors": ["atx"],
             "front_radiator_sizes_mm": [360],
             "top_radiator_sizes_mm": [],
         },
@@ -260,6 +263,7 @@ def test_multiple_broken_files_are_reported_together(tmp_path):
                     "max_gpu_length_mm": 360,
                     "max_cooler_height_mm": 165,
                     "max_psu_length_mm": 180,
+                    "supported_psu_form_factors": ["atx"],
                     "front_radiator_sizes_mm": [300],
                     "top_radiator_sizes_mm": [],
                 },
@@ -281,3 +285,27 @@ def test_verified_part_with_date_loads(tmp_path):
 
     assert part.spec_status == "verified"
     assert str(part.verified_at) == "2026-12-19"
+
+
+@pytest.mark.parametrize(
+    ("box", "problem"),
+    [
+        ({"included_cooler": "AMD Wraith Stealth"}, "need cooler_included: true"),
+        ({"cooler_included": False, "included_cooler_height_mm": 47}, "need cooler_included"),
+        ({"cooler_included": True}, "needs the cooler's name"),
+    ],
+)
+def test_boxed_cooler_details_must_agree(box, problem):
+    from app.schemas.parts import CpuSpecs
+
+    specs = {"socket": "AM5", "tdp_w": 65, "memory_types_supported": ["ddr5"]}
+    with pytest.raises(ValueError, match=problem):
+        CpuSpecs.model_validate(specs | {"performance_tier": 2} | box)
+
+
+def test_real_catalog_cpus_say_what_is_in_the_box_where_the_maker_does():
+    cpus = {p.slug: p.specs for p in load_catalog() if p.category is Category.CPU}
+
+    assert cpus["amd-ryzen-5-7600"].included_cooler == "AMD Wraith Stealth"
+    assert cpus["amd-ryzen-5-7600"].included_cooler_height_mm is None  # AMD doesn't say
+    assert cpus["intel-core-i5-14400f"].included_cooler_height_mm == 47

@@ -34,7 +34,7 @@ describe("builder", () => {
 
     await waitFor(() => {
       const last = api.calls.filter((c) => c.path === "/analyze").at(-1);
-      expect(last?.body).toEqual({ part_slugs: ["cpu-a", "aio-a"], radiator_position: "top" });
+      expect(last?.body).toEqual({ part_slugs: ["cpu-a", "aio-a"], radiator_position: "top", stock_cooler: false });
     });
     expect(await screen.findByText("Not confirmed yet")).toBeInTheDocument();
     expect(await screen.findByText("An ATX 3.x PSU of 550 W or more.")).toBeInTheDocument();
@@ -44,7 +44,7 @@ describe("builder", () => {
     expect(screen.queryByLabelText("Top")).not.toBeInTheDocument();
     await waitFor(() => {
       const last = api.calls.filter((c) => c.path === "/analyze").at(-1);
-      expect(last?.body).toEqual({ part_slugs: ["cpu-a", "air-a"], radiator_position: null });
+      expect(last?.body).toEqual({ part_slugs: ["cpu-a", "air-a"], radiator_position: null, stock_cooler: false });
     });
   });
 
@@ -67,6 +67,28 @@ describe("builder", () => {
     );
   });
 
+  it("offers the stock cooler only for a CPU whose maker says one is in the box", async () => {
+    const user = userEvent.setup();
+    const api = setup();
+
+    await user.selectOptions(await screen.findByLabelText("CPU"), "cpu-a");
+    expect(screen.queryByRole("button", { name: /stock cooler/ })).not.toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText("CPU"), "cpu-boxed");
+    await user.selectOptions(screen.getByLabelText("CPU cooler"), "air-a");
+    await user.click(screen.getByRole("button", { name: "Use the included stock cooler (AMD Wraith Stealth)" }));
+
+    expect(screen.getByTestId("stock-cooler")).toHaveTextContent("Stock cooler: AMD Wraith Stealth");
+    expect(screen.queryByLabelText("CPU cooler")).not.toBeInTheDocument();
+    await waitFor(() => {
+      const last = api.calls.filter((c) => c.path === "/analyze").at(-1);
+      expect(last?.body).toEqual({ part_slugs: ["cpu-boxed"], radiator_position: null, stock_cooler: true });
+    });
+
+    await user.click(screen.getByRole("button", { name: "Choose a cooler instead" }));
+    expect(screen.getByLabelText("CPU cooler")).toHaveValue("");
+  });
+
   it("saves a build and shows its share link", async () => {
     const user = userEvent.setup();
     const api = setup("/", { "POST /builds": () => ({ slug: "Ab3_x9Qz" }) });
@@ -78,6 +100,7 @@ describe("builder", () => {
     expect(api.calls.find((c) => c.path === "/builds")?.body).toEqual({
       part_slugs: ["cpu-a"],
       radiator_position: null,
+      stock_cooler: false,
       workload: null,
     });
   });
@@ -88,6 +111,7 @@ describe("builder", () => {
         slug: "abc123",
         workload: "gaming_1440p",
         radiator_position: null,
+        stock_cooler: false,
         created_at: "2026-12-29T00:00:00Z",
         parts: [PARTS[0], PARTS[2]],
       }),

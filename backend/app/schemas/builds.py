@@ -41,6 +41,7 @@ class PartChoice(BaseModel):
 
     part_slugs: list[str] = Field(min_length=1, max_length=20)
     radiator_position: RadiatorPosition | None = None
+    stock_cooler: bool = False  # use the cooler in the CPU's box instead of a cooler part
 
 
 class BuildIn(PartChoice):
@@ -51,5 +52,6 @@ class BuildOut(BaseModel):
     slug: str  # the share link is /builds/{slug}
     workload: Workload | None
     radiator_position: RadiatorPosition | None
+    stock_cooler: bool
     created_at: datetime
     parts: list[PartOut]

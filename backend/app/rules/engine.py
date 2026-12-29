@@ -18,6 +18,11 @@ depend on a spec that might be missing.
 
 Besides specs, a check can declare "build.radiator_position": a choice the user makes
 that isn't a property of any part.
+
+A build can also use the CPU's boxed (stock) cooler instead of a cooler part. The engine
+then stands in a cooler made from the CPU's published box contents, so the cooler checks
+run on it like on any other cooler, and a height the CPU maker doesn't publish stays
+Unknown with a plain reason.
 """
 
 from collections.abc import Callable, Iterable, Mapping
@@ -32,7 +37,7 @@ from app.schemas.analysis import (
     SkippedCheck,
     Verdict,
 )
-from app.schemas.parts import SPEC_MODELS, Category, PartRecord
+from app.schemas.parts import SPEC_MODELS, Category, CoolerSpecs, CoolerType, PartRecord
 
 # A build can hold several of these; every other category is limited to one part.
 MULTIPLE_ALLOWED = {Category.STORAGE}
@@ -40,20 +45,51 @@ MULTIPLE_ALLOWED = {Category.STORAGE}
 # Choices that belong to the build rather than to a part.
 BUILD_CHOICES = {"build.radiator_position"}
 
+# The stand-in cooler for a CPU's boxed cooler is named after the CPU: "<cpu slug>" + this.
+STOCK_COOLER_SUFFIX = "--stock-cooler"
+
 
 class Build:
     """The parts a user has chosen so far, and how they plan to mount them."""
 
     def __init__(
-        self, parts: Iterable[PartRecord], radiator_position: RadiatorPosition | None = None
+        self,
+        parts: Iterable[PartRecord],
+        radiator_position: RadiatorPosition | None = None,
+        stock_cooler: bool = False,
     ):
         self.radiator_position = radiator_position
+        self.stock_cooler = stock_cooler
+        # Plain-language reasons for specs that are missing for a known cause.
+        self.unpublished_notes: dict[str, str] = {}
         self._parts: dict[Category, list[PartRecord]] = {}
         for part in parts:
             chosen = self._parts.setdefault(part.category, [])
             if chosen and part.category not in MULTIPLE_ALLOWED:
                 raise ValueError(f"a build can only have one {part.category}")
             chosen.append(part)
+        if stock_cooler:
+            self._use_stock_cooler()
+
+    def _use_stock_cooler(self) -> None:
+        if self.parts_in(Category.COOLER):
+            raise ValueError("choose either a CPU cooler or the CPU's stock cooler, not both")
+        cpus = self.parts_in(Category.CPU)
+        if not cpus:
+            raise ValueError("the stock cooler comes with the CPU, so choose a CPU first")
+        cpu = cpus[0]
+        if cpu.specs.cooler_included is False:
+            raise ValueError(f"The {cpu.brand} {cpu.model} doesn't come with a cooler.")
+        if cpu.specs.cooler_included is None:
+            raise ValueError(
+                f"{cpu.brand} doesn't say whether the {cpu.model} comes with a cooler."
+            )
+        self._parts[Category.COOLER] = [stock_cooler_record(cpu)]
+        if cpu.specs.included_cooler_height_mm is None:
+            self.unpublished_notes["cooler.height_mm"] = (
+                f"{cpu.brand} doesn't publish the height of the {cpu.specs.included_cooler}, "
+                f"the cooler in the {cpu.model} box, so it can't be checked against the case."
+            )
 
     def parts_in(self, category: Category) -> list[PartRecord]:
         return self._parts.get(category, [])
@@ -71,6 +107,29 @@ class Build:
         if category in MULTIPLE_ALLOWED:
             return None if None in values else values
         return values[0]
+
+
+def stock_cooler_record(cpu: PartRecord) -> PartRecord:
+    """A cooler part built from what the CPU maker says is in the box.
+
+    It fits the CPU's own socket by definition; its height is the maker's figure or None.
+    """
+    specs = CoolerSpecs.model_construct(
+        cooler_type=CoolerType.AIR,
+        supported_sockets=[cpu.specs.socket],
+        height_mm=cpu.specs.included_cooler_height_mm,
+    )
+    return PartRecord.model_construct(
+        slug=cpu.slug + STOCK_COOLER_SUFFIX,
+        category=Category.COOLER,
+        brand=cpu.brand,
+        model=f"{cpu.specs.included_cooler} (stock cooler, in the {cpu.model} box)",
+        spec_source_url=cpu.specs.included_cooler_source_url or cpu.spec_source_url,
+        manual_url=None,
+        spec_status=cpu.spec_status,
+        verified_at=cpu.verified_at,
+        specs=specs,
+    )
 
 
 @dataclass(frozen=True)
@@ -181,7 +240,11 @@ def run_check(build: Build, item: Check) -> CheckResult | SkippedCheck:
     blocking = [field for field in missing if field in item.needs or field in item.applies_if]
     unpublished = [field for field in blocking if field not in BUILD_CHOICES]
     if unpublished:
-        outcome = Outcome(Verdict.UNKNOWN, f"Not published: {', '.join(unpublished)}.")
+        notes = [build.unpublished_notes[f] for f in unpublished if f in build.unpublished_notes]
+        rest = [f for f in unpublished if f not in build.unpublished_notes]
+        if rest:
+            notes.append(f"Not published: {', '.join(rest)}.")
+        outcome = Outcome(Verdict.UNKNOWN, " ".join(notes))
     elif blocking:
         outcome = Outcome(Verdict.UNKNOWN, f"Still to decide: {', '.join(blocking)}.")
     else:
