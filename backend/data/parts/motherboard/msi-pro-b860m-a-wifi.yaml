@@ -1,0 +1,18 @@
+# Source: MSI spec page for the PRO B860M-A WIFI (spec_source_url), read 2026-12-29 in a browser.
+# For Intel Core Ultra (Series 2). "LGA 1851"; "4x DDR5 UDIMM"; "3x M.2"; "PCB Info mATX".
+# The page says to "refer to the manual for M.2 SSD heatsink restrictions". Manual page not opened.
+slug: msi-pro-b860m-a-wifi
+category: motherboard
+brand: MSI
+model: PRO B860M-A WIFI
+spec_source_url: https://www.msi.com/Motherboard/PRO-B860M-A-WIFI/Specification
+manual_url: https://www.msi.com/Motherboard/PRO-B860M-A-WIFI/support#manual
+spec_status: unverified
+verified_at:
+specs:
+  socket: LGA1851
+  chipset: B860
+  form_factor: micro_atx
+  memory_type: ddr5
+  ram_slots: 4
+  m2_slots: 3

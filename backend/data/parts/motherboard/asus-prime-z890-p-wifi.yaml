@@ -1,0 +1,18 @@
+# Source: ASUS spec page for the PRIME Z890-P WIFI (spec_source_url), read 2026-12-29 in a browser.
+# For Intel Core Ultra (Series 2). "4 x DIMM slots, max. 256GB, DDR5"; "ATX Form Factor".
+slug: asus-prime-z890-p-wifi
+category: motherboard
+brand: ASUS
+model: PRIME Z890-P WIFI
+spec_source_url: https://www.asus.com/motherboards-components/motherboards/prime/prime-z890-p-wifi/techspec/
+manual_url: https://www.asus.com/motherboards-components/motherboards/prime/prime-z890-p-wifi/helpdesk_manual?model2Name=PRIME-Z890-P-WIFI
+spec_status: unverified
+verified_at:
+specs:
+  socket: LGA1851
+  chipset: Z890
+  form_factor: atx
+  memory_type: ddr5
+  ram_slots: 4
+  m2_slots: 4
+  m2_sata_sharing_notes: "M.2_4 slot (Key M), type 2242/2260/2280 (supports PCIe 4.0 x4 & SATA modes)"

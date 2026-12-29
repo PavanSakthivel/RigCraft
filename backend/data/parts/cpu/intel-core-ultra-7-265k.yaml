@@ -1,0 +1,18 @@
+# Source: Intel's specifications page (spec_source_url), read 2026-12-29 in a browser.
+# Intel lists the socket as FCLGA1851; boards call it LGA1851 (the check treats them as one).
+# Boxed cooler: not published. Intel's Laminar RM1 article doesn't list this CPU, and its
+# spec page doesn't say what is in the box, so the stock-cooler option isn't offered.
+# performance_tier 3: Core Ultra 7 (read as Core i7's segment) under docs/performance-tiers.md.
+slug: intel-core-ultra-7-265k
+category: cpu
+brand: Intel
+model: Core Ultra 7 265K
+spec_source_url: https://www.intel.com/content/www/us/en/products/sku/241063/intel-core-ultra-7-processor-265k-30m-cache-up-to-5-50-ghz/specifications.html
+spec_status: unverified   # check every value against the page, then set verified + date
+verified_at:
+specs:
+  socket: LGA1851
+  tdp_w: 125                  # "Processor Base Power"
+  max_turbo_power_w: 250     # "Maximum Turbo Power"
+  memory_types_supported: [ddr5]   # "Up to DDR5 6400 MT/s"
+  performance_tier: 3

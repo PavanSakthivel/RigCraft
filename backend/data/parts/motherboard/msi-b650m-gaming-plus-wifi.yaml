@@ -1,0 +1,18 @@
+# Source: MSI spec page for the B650M GAMING PLUS WIFI (spec_source_url), read 2026-12-29 in a browser.
+# The spec table has no socket line; it lists "AMD B650" and Ryzen 9000/8000/7000, and the
+# product page says AM5. "4x DDR5 UDIMM"; "PCB Info mATX". Manual page (support#manual) not opened.
+slug: msi-b650m-gaming-plus-wifi
+category: motherboard
+brand: MSI
+model: B650M GAMING PLUS WIFI
+spec_source_url: https://www.msi.com/Motherboard/B650M-GAMING-PLUS-WIFI/Specification
+manual_url: https://www.msi.com/Motherboard/B650M-GAMING-PLUS-WIFI/support#manual
+spec_status: unverified
+verified_at:
+specs:
+  socket: AM5
+  chipset: B650
+  form_factor: micro_atx
+  memory_type: ddr5
+  ram_slots: 4
+  m2_slots: 2

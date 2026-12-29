@@ -1,0 +1,18 @@
+# Source: MSI spec page for the PRO Z790-P WIFI (spec_source_url), read 2026-12-29 in a browser.
+# The DDR5 version. "LGA 1700"; "4x DDR5"; "4x M.2"; "PCB Info ATX". Manual page not opened.
+slug: msi-pro-z790-p-wifi
+category: motherboard
+brand: MSI
+model: PRO Z790-P WIFI
+spec_source_url: https://www.msi.com/Motherboard/PRO-Z790-P-WIFI/Specification
+manual_url: https://www.msi.com/Motherboard/PRO-Z790-P-WIFI/support#manual
+spec_status: unverified
+verified_at:
+specs:
+  socket: LGA1700
+  chipset: Z790
+  form_factor: atx
+  memory_type: ddr5
+  ram_slots: 4
+  m2_slots: 4
+  m2_sata_sharing_notes: "M.2_3 Source (From Chipset) supports up to PCIe 4.0 x4 / SATA mode"

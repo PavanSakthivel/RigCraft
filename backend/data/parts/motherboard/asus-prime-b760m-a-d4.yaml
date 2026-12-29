@@ -1,0 +1,17 @@
+# Source: ASUS spec page for the PRIME B760M-A D4 (spec_source_url), read 2026-12-29 in a browser.
+# "4 x DIMM, Max. 128GB, DDR4"; "mATX Form Factor". No M.2/SATA sharing note on the page.
+slug: asus-prime-b760m-a-d4
+category: motherboard
+brand: ASUS
+model: PRIME B760M-A D4
+spec_source_url: https://www.asus.com/motherboards-components/motherboards/prime/prime-b760m-a-d4/techspec/
+manual_url: https://www.asus.com/motherboards-components/motherboards/prime/prime-b760m-a-d4/helpdesk_manual?model2Name=PRIME-B760M-A-D4
+spec_status: unverified
+verified_at:
+specs:
+  socket: LGA1700
+  chipset: B760
+  form_factor: micro_atx
+  memory_type: ddr4
+  ram_slots: 4
+  m2_slots: 2

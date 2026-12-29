@@ -1,0 +1,17 @@
+# Source: MSI spec page for the MAG B850 TOMAHAWK WIFI (spec_source_url), read 2026-12-29 in a browser.
+# "Socket AM5"; "4x DDR5 UDIMM"; "3x M.2"; "PCB Info ATX". Manual page (support#manual) not opened.
+slug: msi-mag-b850-tomahawk-wifi
+category: motherboard
+brand: MSI
+model: MAG B850 TOMAHAWK WIFI
+spec_source_url: https://www.msi.com/Motherboard/MAG-B850-TOMAHAWK-WIFI/Specification
+manual_url: https://www.msi.com/Motherboard/MAG-B850-TOMAHAWK-WIFI/support#manual
+spec_status: unverified
+verified_at:
+specs:
+  socket: AM5
+  chipset: B850
+  form_factor: atx
+  memory_type: ddr5
+  ram_slots: 4
+  m2_slots: 3
