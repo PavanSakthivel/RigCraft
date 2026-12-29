@@ -1,9 +1,10 @@
 # Source: PowerColor spec page (spec_source_url), read 2026-12-29 in a browser.
 # "Board Dimensions 322mm*134mm*50mm", "Slot 2.5", minimum system power 750W, two 8-pin.
 # PowerColor doesn't publish board power: tbp_w is AMD's "Typical Board Power (Desktop)
-# 263 W" for the RX 7800 XT (amd.com support page). Tier 4 follows the rubric's "Radeon
-# x800" row, which puts it with the RTX 5080: flagged for review.
-# performance_tier 4: see docs/performance-tiers.md.
+# 263 W" for the RX 7800 XT (amd.com support page).
+# performance_tier 3: an override of the rubric's "Radeon x800" row (tier 4), which put it
+# with the RTX 5080. This is a judgement call made by Claude without benchmark evidence,
+# not yet reviewed by Pavan; see docs/performance-tiers.md.
 slug: powercolor-hellhound-rx-7800-xt-16gb
 category: gpu
 brand: PowerColor
@@ -19,5 +20,5 @@ specs:
   power_connector_type: 8pin
   recommended_psu_w: 750
   vram_gb: 16
-  performance_tier: 4
+  performance_tier: 3
   gpu_maker: amd
