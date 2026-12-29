@@ -1,8 +1,15 @@
 """PSU wattage against the estimated steady load of the whole PC.
 
 CPU and GPU power are published; the board, RAM, storage and fans are estimated at
-60-80 W together. It is an Error only if the PSU can't cover even the low end.
-Above that, too little room for short GPU power spikes is a Warning.
+60-80 W together. It is an Error only if the PSU can't cover even the low end, which
+uses published figures alone. Above that, too little room for short GPU power spikes
+is a Warning.
+
+When the CPU maker doesn't publish peak power (AMD rarely lists PPT), the CPU can draw
+more than its TDP, so two things get more cautious, and only for the Warning:
+- the high end of the estimate uses TDP x 1.35 (AMD's stock PPT is about that:
+  65 W -> 88 W, 105 W -> 142 W, 170 W -> 230 W);
+- a Pass also needs the GPU maker's recommended PSU wattage.
 """
 
 from app.rules.engine import Outcome, check
@@ -14,6 +21,9 @@ REST_OF_PC_W = (60, 80)
 # How much bigger than the steady load the PSU should be. RigCraft's own rule of thumb,
 # not a published limit: ATX 3.x units are designed to absorb GPU spikes, so they need less.
 HEADROOM = {AtxVersion.V2: 1.35, AtxVersion.V3_0: 1.2, AtxVersion.V3_1: 1.2}
+
+# CPU peak power as a multiple of TDP, used only when peak power isn't published.
+UNPUBLISHED_PEAK_FACTOR = 1.35
 
 
 @check(
@@ -29,18 +39,29 @@ HEADROOM = {AtxVersion.V2: 1.35, AtxVersion.V3_0: 1.2, AtxVersion.V3_1: 1.2}
     optional=["cpu.max_turbo_power_w"],
 )
 def psu_wattage(specs):
-    turbo = specs["cpu.max_turbo_power_w"]
-    cpu = specs["cpu.tdp_w"] if turbo is None else turbo
-    cpu_label = "CPU (TDP, no turbo figure published)" if turbo is None else "CPU"
+    turbo, tdp = specs["cpu.max_turbo_power_w"], specs["cpu.tdp_w"]
     gpu, psu = specs["gpu.tbp_w"], specs["psu.wattage_w"]
-    low, high = (cpu + gpu + rest for rest in REST_OF_PC_W)
+    recommended = specs["gpu.recommended_psu_w"]
+
+    if turbo is None:
+        cpu_low, cpu_high = tdp, round(tdp * UNPUBLISHED_PEAK_FACTOR)
+        cpu_math = (
+            f"{cpu_low}-{cpu_high} W CPU (estimated from {tdp} W TDP; peak power not published)"
+        )
+    else:
+        cpu_low = cpu_high = turbo
+        cpu_math = f"{turbo} W CPU"
+    low = cpu_low + gpu + REST_OF_PC_W[0]
+    high = cpu_high + gpu + REST_OF_PC_W[1]
     headroom = HEADROOM[specs["psu.atx_version"]]
     wanted = round(high * headroom)
+    # Without a published CPU ceiling, the GPU maker's recommendation is the safer floor.
+    target = wanted if turbo is not None else max(wanted, recommended)
 
     math = (
-        f"{cpu} W {cpu_label} + {gpu} W GPU + {REST_OF_PC_W[0]}-{REST_OF_PC_W[1]} W for the rest "
+        f"{cpu_math} + {gpu} W GPU + {REST_OF_PC_W[0]}-{REST_OF_PC_W[1]} W for the rest "
         f"= {low}-{high} W steady; x {headroom:g} headroom = {wanted} W. "
-        f"The GPU maker recommends {specs['gpu.recommended_psu_w']} W."
+        f"The GPU maker recommends {recommended} W."
     )
     if psu < low:
         return Outcome(
@@ -50,7 +71,14 @@ def psu_wattage(specs):
         return Outcome(
             Verdict.WARNING,
             f"A {psu} W PSU leaves little room for short GPU power spikes; "
-            f"about {wanted} W would be safer.",
+            f"about {target} W would be safer.",
+            math,
+        )
+    if psu < target:
+        return Outcome(
+            Verdict.WARNING,
+            f"A {psu} W PSU covers the estimate, but the CPU's peak power isn't published "
+            f"and the GPU maker recommends {recommended} W.",
             math,
         )
     return Outcome(Verdict.PASS, f"A {psu} W PSU covers the estimated load with headroom.", math)
