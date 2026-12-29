@@ -4,7 +4,7 @@
 Phase 1b. It is a rough class, never a benchmark result, so it comes only from the maker's
 own product class, which anyone can check against the model name.
 
-**Status: provisional.** Pavan to confirm or replace this rubric before Phase 1b.
+**Status: accepted by Pavan on 2026-12-29** for the workload guide; it may be revised later.
 
 | Tier | CPU (maker's segment) | GPU (class within its generation) |
 | --- | --- | --- |
