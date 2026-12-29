@@ -123,7 +123,9 @@ def stock_cooler_record(cpu: PartRecord) -> PartRecord:
         slug=cpu.slug + STOCK_COOLER_SUFFIX,
         category=Category.COOLER,
         brand=cpu.brand,
-        model=f"{cpu.specs.included_cooler} (stock cooler, in the {cpu.model} box)",
+        # "Intel" + "Laminar RM1", not "Intel" + "Intel Laminar RM1".
+        model=f"{cpu.specs.included_cooler.removeprefix(cpu.brand + ' ')} "
+        f"(stock cooler, in the {cpu.model} box)",
         spec_source_url=cpu.specs.included_cooler_source_url or cpu.spec_source_url,
         manual_url=None,
         spec_status=cpu.spec_status,

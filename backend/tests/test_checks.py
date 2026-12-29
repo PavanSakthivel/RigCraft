@@ -645,7 +645,7 @@ RM1 = {
 
 
 def test_stock_cooler_with_published_height_is_checked_against_the_case():
-    cpu = part("cpu", socket="LGA1700", **RM1)
+    cpu = part("cpu", socket="LGA1700", **RM1).model_copy(update={"brand": "Intel"})
     build = Build([cpu, part("case", max_cooler_height_mm=67)], stock_cooler=True)
     result = run_check(build, BY_ID["cooler-height"])
 
@@ -653,7 +653,9 @@ def test_stock_cooler_with_published_height_is_checked_against_the_case():
     assert result.math == "47 mm CPU cooler vs 67 mm limit"
     cooler = build.parts_in(Category.COOLER)[0]
     assert cooler.slug == "example-cpu--stock-cooler"
-    assert "Laminar RM1" in cooler.model
+    assert f"{cooler.brand} {cooler.model}" == (
+        "Intel Laminar RM1 (stock cooler, in the Test cpu box)"
+    )
     assert str(result.links[0].spec_source_url).startswith("https://www.intel.com/")
 
 
