@@ -1,0 +1,33 @@
+# Starter presets. Rules (from the plan):
+# - built only from parts in data/parts, and shown only once every part is verified;
+# - no rupee totals here: a total will be computed from real price snapshots, with their
+#   date, once the price tracker exists.
+# tests/test_advisor.py checks that every preset passes all checks and its workload guide.
+- slug: budget-1080p-intel-matx
+  name: Budget 1080p, Intel, compact mATX
+  workload: gaming_1080p
+  description: Six-core Intel with an RTX 5060 in a small mATX case and an air cooler.
+  part_slugs:
+    - intel-core-i5-14400f
+    - asus-prime-b760m-a-wifi
+    - corsair-vengeance-ddr5-5600-c36-32gb
+    - asus-dual-rtx-5060-oc-8gb
+    - samsung-990-evo-plus-1tb
+    - deepcool-ak400
+    - corsair-cx650
+    - lian-li-a3-matx
+- slug: am5-1080p-high-refresh-aio
+  name: 1080p high refresh, AM5, 360 mm AIO
+  workload: gaming_1080p
+  description: Ryzen 5 with a 16 GB RTX 5060 Ti, a top-mounted 360 mm AIO and two SSDs.
+  radiator_position: top
+  part_slugs:
+    - amd-ryzen-5-7600
+    - asus-tuf-gaming-b650-plus-wifi
+    - corsair-vengeance-ddr5-6000-c30-32gb
+    - asus-dual-rtx-5060-ti-oc-16gb
+    - samsung-990-evo-plus-1tb
+    - samsung-870-evo-1tb
+    - deepcool-ls720-se
+    - corsair-rm750e
+    - lian-li-lancool-216

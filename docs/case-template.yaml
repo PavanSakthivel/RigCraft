@@ -20,6 +20,6 @@ specs:
   # Optional: uncomment only the ones the maker publishes
   # max_gpu_length_with_front_rad_mm:
   # max_gpu_length_includes_front_fans:
-  # front_rad_max_thickness_mm:
-  # top_rad_max_thickness_mm:
+  # front_rad_max_thickness_mm:    # radiator + fans combined
+  # top_rad_max_thickness_mm:      # radiator + fans combined
   # included_fans_summary:

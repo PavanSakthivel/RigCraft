@@ -3,7 +3,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import builds, parts
+from app.api import advisor, builds, parts
 from app.config import settings
 
 app = FastAPI(title="RigCraft API", version="0.1.0")
@@ -24,3 +24,4 @@ def health() -> dict[str, str]:
 
 app.include_router(parts.router, prefix="/parts", tags=["parts"])
 app.include_router(builds.router)
+app.include_router(advisor.router)
