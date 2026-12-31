@@ -8,8 +8,8 @@ brand: ASUS
 model: TUF GAMING B650-PLUS WIFI
 spec_source_url: https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-b650-plus-wifi/techspec/
 manual_url: https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-b650-plus-wifi/helpdesk_manual?model2Name=TUF-GAMING-B650-PLUS-WIFI
-spec_status: unverified
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   socket: AM5
   chipset: B650

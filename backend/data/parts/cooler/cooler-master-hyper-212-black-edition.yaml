@@ -1,15 +1,15 @@
-# Source: Cooler Master's Hyper 212 Black Edition page (spec_source_url), read 2026-12-29 in a browser.
+# Source: Cooler Master's Hyper 212 Black Edition page (RR-212S-20PK-R1, spec_source_url), verified 2026-12-31.
 # Cooler "Dimensions (L x W x H) 123 x 77 x 158.8 mm"; fan 120 x 120 x 25 mm.
-# Sockets as the page lists them: no LGA1700, LGA1851 or AM5, so in this catalog it only
-# fits AM4 builds. Not published: RAM clearance.
+# Sockets as the RR-212S-20PK-R1 page lists them: no LGA1700, LGA1851 or AM5, so in this catalog
+# it only fits AM4 builds. Not published: RAM clearance.
 slug: cooler-master-hyper-212-black-edition
 category: cooler
 brand: Cooler Master
 model: Hyper 212 Black Edition
 spec_source_url: https://www.coolermaster.com/en-global/products/hyper-212-black-edition.html
 manual_url: https://coolermaster.egnyte.com/dl/hoFlHR1ema
-spec_status: unverified
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   cooler_type: air
   supported_sockets: [LGA2066, LGA2011-v3, LGA2011, LGA1366, LGA1156, LGA1155, LGA1151, LGA1150, AM4, AM3+, AM3, AM2+, AM2, FM2+, FM2, FM1]

@@ -91,7 +91,7 @@ function plural(n: number, word: string): string {
   return `${n} ${word}${n === 1 ? "" : "s"}`;
 }
 
-function CheckItem({ result }: { result: CheckResult }) {
+export function CheckItem({ result }: { result: CheckResult }) {
   const missingParts = result.missing_parts ?? [];
   const missingChoices = result.missing_choices ?? [];
   const missingFields = result.missing_fields ?? [];

@@ -175,7 +175,7 @@ function StockCooler({ name, cpu, onChoosePart }: { name: string; cpu?: Part; on
     <div className="grid grid-cols-[minmax(0,1fr)] gap-x-3 py-2 sm:grid-cols-[7rem_minmax(0,1fr)]" data-testid="stock-cooler">
       <span className="semiwide pt-2 text-sm font-semibold">{CATEGORY_LABELS.cooler}</span>
       <div>
-        <p className="rounded-[3px] border border-edge bg-sheet px-3 py-2 text-sm">
+        <p className="rounded-[3px] border border-edge bg-page px-3 py-2 text-sm">
           Stock cooler: {name}, in the box with the {cpu?.model ?? "CPU"}
         </p>
         <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-soft">
@@ -207,7 +207,7 @@ function RadiatorChoice({
       <p className="text-sm font-semibold">Where will the radiator go?</p>
       <div className="mt-2 flex gap-4 text-sm">
         {(["front", "top"] as const).map((position) => (
-          <label key={position} className="flex items-center gap-1.5 accent-mat">
+          <label key={position} className="flex items-center gap-1.5 accent-signal">
             <input
               type="radio"
               name="radiator"
@@ -217,7 +217,7 @@ function RadiatorChoice({
             {position === "front" ? "Front" : "Top"}
           </label>
         ))}
-        <label className="flex items-center gap-1.5 accent-mat">
+        <label className="flex items-center gap-1.5 accent-signal">
           <input type="radio" name="radiator" checked={value === null} onChange={() => onChange(null)} />
           Not decided
         </label>

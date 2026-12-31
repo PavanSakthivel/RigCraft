@@ -8,8 +8,8 @@ category: cpu
 brand: AMD
 model: Ryzen 9 9900X
 spec_source_url: https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9900x.html
-spec_status: unverified   # check every value against the page, then set verified + date
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   socket: AM5
   tdp_w: 120                  # "Default TDP"

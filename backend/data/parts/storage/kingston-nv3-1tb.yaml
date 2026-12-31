@@ -5,8 +5,8 @@ category: storage
 brand: Kingston
 model: NV3 1TB (SNV3S/1000G)
 spec_source_url: https://www.kingston.com/en/ssd/nv3-nvme-pcie-ssd
-spec_status: unverified
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   interface: nvme
   form_factor: m2_2280

@@ -5,8 +5,8 @@ category: storage
 brand: WD
 model: WD_BLACK SN850X 2TB (WDS200T2X0E)
 spec_source_url: https://www.sandisk.com/products/ssd/internal-ssd/wd-black-sn850x-nvme-ssd?sku=WDS200T2X0E-00BCA0
-spec_status: unverified
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   interface: nvme
   form_factor: m2_2280

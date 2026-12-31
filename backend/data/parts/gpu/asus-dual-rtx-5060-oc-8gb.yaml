@@ -9,8 +9,8 @@ category: gpu
 brand: ASUS
 model: Dual GeForce RTX 5060 8GB GDDR7 OC Edition (DUAL-RTX5060-O8G)
 spec_source_url: https://www.asus.com/motherboards-components/graphics-cards/dual/dual-rtx5060-o8g/techspec/
-spec_status: unverified
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   length_mm: 228
   width_mm: 123

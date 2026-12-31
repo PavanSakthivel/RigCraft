@@ -1,15 +1,16 @@
-# Source: G.SKILL page for the kit (spec_source_url), read 2026-12-29 in a browser.
-# "Memory Type DDR5", "Capacity 32GB (16GBx2)", "Tested Speed (XMP/EXPO) Up to 6000 MT/s", AMD EXPO. Height: the overview page says "a low-profile module height at 33mm".
+# Source: G.SKILL specification page for F5-6000J3038F16GX2-FX5 (spec_source_url), verified 2026-12-31.
+# "Memory Type DDR5", "Capacity 32GB (16GBx2)", "Tested Speed (XMP/EXPO) Up to 6000 MT/s", 30-38-38-96.
+# Height from G.SKILL's FAQ, "How tall are the memory modules?" (gskill.com/faq): "Flare X5: 33mm (1.30in)".
 slug: gskill-flare-x5-ddr5-6000-c30-32gb
 category: ram
 brand: G.SKILL
 model: Flare X5 32GB (2x16GB) DDR5-6000 CL30 (F5-6000J3038F16GX2-FX5)
 spec_source_url: https://www.gskill.com/specification/165/396/1673491242/F5-6000J3038F16GX2-FX5-Specification
-spec_status: unverified
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   memory_type: ddr5
   modules_count: 2
   capacity_gb: 32
-  speed_mts: 6000
+  speed_mts: 6000   # "Tested Speed"
   module_height_mm: 33

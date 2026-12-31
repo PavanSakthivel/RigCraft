@@ -6,8 +6,8 @@ brand: MSI
 model: MAG B850 TOMAHAWK WIFI
 spec_source_url: https://www.msi.com/Motherboard/MAG-B850-TOMAHAWK-WIFI/Specification
 manual_url: https://www.msi.com/Motherboard/MAG-B850-TOMAHAWK-WIFI/support#manual
-spec_status: unverified
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   socket: AM5
   chipset: B850

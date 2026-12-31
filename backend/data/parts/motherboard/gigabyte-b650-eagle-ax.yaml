@@ -6,8 +6,8 @@ brand: GIGABYTE
 model: B650 EAGLE AX
 spec_source_url: https://www.gigabyte.com/Motherboard/B650-EAGLE-AX-rev-10-11/sp
 manual_url: https://www.gigabyte.com/Motherboard/B650-EAGLE-AX-rev-10-11/support#support-manual
-spec_status: unverified
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   socket: AM5
   chipset: B650

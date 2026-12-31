@@ -7,8 +7,8 @@ brand: ASUS
 model: ROG STRIX B650E-I GAMING WIFI
 spec_source_url: https://rog.asus.com/motherboards/rog-strix/rog-strix-b650e-i-gaming-wifi-model/spec/
 manual_url: https://rog.asus.com/motherboards/rog-strix/rog-strix-b650e-i-gaming-wifi-model/helpdesk_manual/
-spec_status: unverified
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   socket: AM5
   chipset: B650

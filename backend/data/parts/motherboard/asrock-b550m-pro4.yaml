@@ -6,8 +6,8 @@ brand: ASRock
 model: B550M Pro4
 spec_source_url: https://www.asrock.com/mb/AMD/B550M%20Pro4/index.asp#Specification
 manual_url: https://www.asrock.com/mb/AMD/B550M%20Pro4/index.asp#Manual
-spec_status: unverified
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   socket: AM4
   chipset: B550

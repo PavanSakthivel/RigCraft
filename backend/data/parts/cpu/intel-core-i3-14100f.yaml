@@ -8,8 +8,8 @@ category: cpu
 brand: Intel
 model: Core i3-14100F
 spec_source_url: https://www.intel.com/content/www/us/en/products/sku/236786/intel-core-i3-processor-14100f-12m-cache-up-to-4-70-ghz/specifications.html
-spec_status: unverified   # check every value against the page, then set verified + date
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   socket: LGA1700
   tdp_w: 58                  # "Processor Base Power"

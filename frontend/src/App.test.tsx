@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { ADVICE, PARTS, report, stubApi } from "./test/fixtures";
 
-function setup(path = "/", extra: Record<string, (body: unknown) => unknown> = {}) {
+function setup(path = "/build", extra: Record<string, (body: unknown) => unknown> = {}) {
   const api = stubApi({
     "GET /parts": () => PARTS,
     "GET /presets": () => ({ presets: [], hidden: [{ slug: "x", name: "X", unverified_parts: ["cpu-a"] }], pricing: "Not available yet." }),
@@ -91,7 +91,7 @@ describe("builder", () => {
 
   it("saves a build and shows its share link", async () => {
     const user = userEvent.setup();
-    const api = setup("/", { "POST /builds": () => ({ slug: "Ab3_x9Qz" }) });
+    const api = setup("/build", { "POST /builds": () => ({ slug: "Ab3_x9Qz" }) });
 
     await user.selectOptions(await screen.findByLabelText("CPU"), "cpu-a");
     await user.click(screen.getByRole("button", { name: "Save and get a share link" }));
@@ -214,5 +214,54 @@ describe("help me choose", () => {
 
     expect(await screen.findByTestId("recommend-message")).toHaveTextContent("no combination");
     expect(screen.queryByRole("button", { name: "Open in the builder" })).not.toBeInTheDocument();
+  });
+});
+
+describe("landing page", () => {
+  const PRESET = {
+    slug: "starter",
+    name: "Starter A",
+    workload: "gaming_1080p",
+    description: "A starter.",
+    part_slugs: ["cpu-a", "board-a"],
+  };
+
+  it("leads to the builder and the recommender, and shows a real check from a starter build", async () => {
+    const user = userEvent.setup();
+    const api = setup("/", {
+      "GET /presets": () => ({ presets: [PRESET], hidden: [], pricing: null }),
+      "POST /analyze": () =>
+        report({
+          results: [
+            { check_id: "cpu-socket", title: "CPU socket", verdict: "pass", message: "Both AM5." },
+            { check_id: "psu-wattage", title: "PSU wattage", verdict: "pass", message: "Enough.", math: "300 W x 1.2 = 360 W" },
+          ],
+          not_applicable: [{ check_id: "radiator-size", title: "Radiator size", reason: "No AIO." }],
+          counts: { error: 0, warning: 0, unknown: 0, pass: 2 },
+          compatible: true,
+        }),
+    });
+
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Check every part before you buy it.");
+    expect(await screen.findByText(/run just now on the starter build Starter A/)).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "How this was worked out" })).toHaveTextContent("300 W × 1.2= 360 W");
+    expect(screen.getByText("compatibility checks on every build").nextElementSibling).toHaveTextContent("3");
+    expect(screen.getByText("parts in the catalog").nextElementSibling).toHaveTextContent(String(PARTS.length));
+    expect(api.calls.find((c) => c.path === "/analyze")?.body).toEqual({
+      part_slugs: ["cpu-a", "board-a"],
+      radiator_position: null,
+      stock_cooler: false,
+    });
+    expect(screen.getByText("Planned for after launch")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("link", { name: "Start a build" }));
+    expect(await screen.findByLabelText("CPU")).toBeInTheDocument();
+  });
+
+  it("still works with no starter builds to show a check from", async () => {
+    setup("/");
+
+    expect(await screen.findByRole("link", { name: "Recommend a build for me" })).toHaveAttribute("href", "/choose");
+    expect(screen.queryByRole("heading", { name: "A real check" })).not.toBeInTheDocument();
   });
 });

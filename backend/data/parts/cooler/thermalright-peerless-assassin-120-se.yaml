@@ -1,18 +1,18 @@
-# Source: Thermalright's Peerless Assassin 120 SE page (spec_source_url), read 2026-12-29.
-# Twin-tower air cooler with two 120 mm fans, 25 mm thick.
-# Height: the page gives the heatsink's dimensions only (155 mm tall), not the height
-# with fans fitted. 155 mm is recorded; check the manual drawing for any fan overhang.
-# Not published: RAM clearance. Sockets as the page lists them.
+# Source: Thermalright's Peerless Assassin 120 SE page (spec_source_url), verified 2026-12-31.
+# Twin-tower air cooler: heatsink "L125 mm x W110 mm x H155 mm"; two TL-C12C fans
+# "L120 mm x W120 mm x H25 mm". Sockets: "Intel: 115X/1200/1700/1851" (115X expanded to
+# LGA1150/1151/1155/1156), "AMD: AM4/AM5". Not published: numeric RAM clearance (raising front
+# fan for tall RAM increases total height above 155 mm).
 slug: thermalright-peerless-assassin-120-se
 category: cooler
 brand: Thermalright
 model: Peerless Assassin 120 SE
 spec_source_url: https://www.thermalright.com/product/peerless-assassin-120-se/
 manual_url: https://download.thermalright.com/manuals/PEERLESSASSASSIN120SE.pdf
-spec_status: unverified
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   cooler_type: air
-  supported_sockets: [LGA1851, LGA1700, LGA1200, LGA1151, LGA1150, LGA1155, AM5, AM4]
+  supported_sockets: [LGA1851, LGA1700, LGA1200, LGA1156, LGA1155, LGA1151, LGA1150, AM5, AM4]
   height_mm: 155
   fan_thickness_mm: 25
