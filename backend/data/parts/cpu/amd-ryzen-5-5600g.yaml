@@ -8,8 +8,8 @@ category: cpu
 brand: AMD
 model: Ryzen 5 5600G
 spec_source_url: https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-5-5600g.html
-spec_status: unverified   # check every value against the page, then set verified + date
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   socket: AM4
   tdp_w: 65                  # "Default TDP"

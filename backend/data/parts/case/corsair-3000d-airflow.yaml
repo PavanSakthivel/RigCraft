@@ -1,23 +1,22 @@
-# Source: Corsair 3000D AIRFLOW page, CC-9011251-WW (spec_source_url), read 2026-12-29 in a browser.
-# "Maximum GPU Length 360mm", "Maximum CPU Cooler Height 170mm", "Maximum PSU Length 220mm",
-# "Case Power Supply ATX". Front radiators 360/280/240 mm. The spec table has no top-radiator
-# line; the page says "up to a 360mm in front and 280mm in the roof", so only 280 is recorded.
-# Motherboards: the page only says "mid-tower ATX chassis" and lists no smaller sizes, so
-# only ATX is recorded. Check the quick start guide (manual_url) for Micro-ATX and Mini-ITX.
+# Source: Corsair 3000D AIRFLOW page & QSG, CC-9011251-WW (spec_source_url, manual_url),
+# verified 2026-12-31. Motherboards: Mini-ITX, Micro-ATX, ATX. "Maximum GPU Length 360mm",
+# "Maximum CPU Cooler Height 170mm", "Maximum PSU Length 220mm" (180 mm with HDD cage),
+# "Case Power Supply ATX". Radiators: front 240/280/360 mm, top 240/280 mm, rear 120 mm.
+# Not published: GPU length with front radiator, radiator thickness limits.
 slug: corsair-3000d-airflow
 category: case
 brand: Corsair
 model: 3000D AIRFLOW (CC-9011251-WW)
 spec_source_url: https://www.corsair.com/us/en/p/pc-cases/cc-9011251-ww/3000d-airflow-mid-tower-pc-case-black-cc-9011251-ww
 manual_url: https://qsg.corsair.com/cc-9011251-ww
-spec_status: unverified
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
-  supported_form_factors: [atx]
+  supported_form_factors: [atx, micro_atx, mini_itx]
   max_gpu_length_mm: 360
   max_cooler_height_mm: 170
   max_psu_length_mm: 220
   supported_psu_form_factors: [atx]
   front_radiator_sizes_mm: [240, 280, 360]
-  top_radiator_sizes_mm: [280]
-  included_fans_summary: 2 x 120 mm SP120
+  top_radiator_sizes_mm: [240, 280]
+  included_fans_summary: 2 x 120 mm SP120 ELITE (1 front, 1 rear)

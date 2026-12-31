@@ -1,15 +1,16 @@
-# Source: Corsair SF750 page, CP-9020284 (spec_source_url), read 2026-12-29.
-# SFX, ATX 3.1, 12V-2x6 cable included. Not published on the page: length, so the PSU
-# length check shows Unknown until it's read from the manual.
+# Source: Corsair SF750 product page & Corsair Explorer docs, CP-9020284 (spec_source_url), verified 2026-12-31.
+# SFX form factor; dimensions confirmed as 100 mm (L) x 125 mm (W) x 63.5 mm (H);
+# ATX 3.1 certified; native PCIe 5.1 12V-2x6 cable included.
 slug: corsair-sf750
 category: psu
 brand: Corsair
 model: SF750 (CP-9020284)
 spec_source_url: https://www.corsair.com/us/en/p/psu/cp-9020284-na/sf-series-sf750-fully-modular-80-plus-platinum-sfx-power-supply-cp-9020284-na
-spec_status: unverified
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   wattage_w: 750
   form_factor: sfx
+  length_mm: 100
   atx_version: "3.1"
   has_native_12v2x6: true

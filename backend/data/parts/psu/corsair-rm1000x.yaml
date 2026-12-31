@@ -1,12 +1,12 @@
-# Source: Corsair RM1000x page, CP-9020271 (spec_source_url), read 2026-12-29.
-# "Dimensions 160x150x86": ATX units are 150 mm wide and 86 mm tall, so 160 mm is the length.
+# Source: Corsair RM1000x product page & Corsair Explorer docs, CP-9020271 (spec_source_url), verified 2026-12-31.
+# Dimensions confirmed as 160 mm (L) x 150 mm (W) x 86 mm (H); ATX 3.1 certified; native 12V-2x6 cable included.
 slug: corsair-rm1000x
 category: psu
 brand: Corsair
 model: RM1000x (CP-9020271)
 spec_source_url: https://www.corsair.com/us/en/p/psu/cp-9020271-na/rmx-series-rm1000x-fully-modular-power-supply-cp-9020271-na
-spec_status: unverified
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   wattage_w: 1000
   form_factor: atx

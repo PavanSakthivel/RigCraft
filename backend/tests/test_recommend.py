@@ -188,13 +188,16 @@ REAL = load_catalog()
 
 @pytest.mark.parametrize("use_case", list(UseCase))
 def test_real_catalog_never_recommends_an_error(use_case):
+    statuses = {p.slug: p.spec_status for p in REAL}
     for level, case_size, cooling in itertools.product(Level, CaseSize, Cooling):
         result = recommend(
             REAL, RecommendIn(use_case=use_case, level=level, case_size=case_size, cooling=cooling)
         )
         assert result.found
         assert result.report.counts[Verdict.ERROR] == 0
-        assert all(p.spec_status == "unverified" for p in result.picks)  # nothing checked yet
+        assert all(
+            p.spec_status == statuses[p.slug.removesuffix("--stock-cooler")] for p in result.picks
+        )
 
 
 def test_real_catalog_text_has_no_prices_percentages_or_frame_rates():

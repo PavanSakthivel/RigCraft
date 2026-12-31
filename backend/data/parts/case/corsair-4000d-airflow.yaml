@@ -1,16 +1,16 @@
-# Source: Corsair 4000D AIRFLOW page, CC-9011200-WW (spec_source_url), read 2026-12-29.
-# GPU up to 360 mm, "under 340mm with front-mounted AIO"; CPU cooler 170 mm; PSU 220 mm.
-# Front radiators 360/280/240 mm. The spec table has no top-radiator line; the page's
-# description mentions a 280 mm radiator in the roof, so only 280 is recorded for the
-# top. Check the quick start guide (manual_url) for other top sizes.
+# Source: Corsair 4000D AIRFLOW page & QSG, CC-9011200-WW (spec_source_url, manual_url),
+# verified 2026-12-31. GPU up to 360 mm, "under 340mm with front-mounted AIO"; CPU cooler
+# 170 mm; PSU 220 mm (180 mm with HDD cage). Radiators: front 240/280/360 mm, top
+# 240/280 mm (280 mm with low-profile RAM), rear 120 mm. Not published: radiator thickness
+# limits, whether 360 mm GPU figure includes front fans.
 slug: corsair-4000d-airflow
 category: case
 brand: Corsair
 model: 4000D AIRFLOW (CC-9011200-WW)
 spec_source_url: https://www.corsair.com/us/en/p/pc-cases/cc-9011200-ww/4000d-airflow-tempered-glass-mid-tower-atx-case-white-cc-9011200-ww
 manual_url: https://assets.corsair.com/image/upload/corsairmedia/sys_master/productcontent/WW_4000D_4000D_Airflow_QSG_AB.pdf
-spec_status: unverified
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   supported_form_factors: [atx, micro_atx, mini_itx]   # page also lists E-ATX
   max_gpu_length_mm: 360
@@ -19,5 +19,5 @@ specs:
   max_psu_length_mm: 220
   supported_psu_form_factors: [atx]
   front_radiator_sizes_mm: [240, 280, 360]
-  top_radiator_sizes_mm: [280]
+  top_radiator_sizes_mm: [240, 280]
   included_fans_summary: 2 x 120 mm AirGuide

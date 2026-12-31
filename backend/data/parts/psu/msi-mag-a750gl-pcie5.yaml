@@ -1,14 +1,14 @@
-# Source: MSI MAG A750GL PCIE5 specification page (spec_source_url), read 2026-12-29 in a browser.
+# Source: MSI MAG A750GL PCIE5 specification & overview pages (spec_source_url), verified 2026-12-31.
 # "Power Watt 750W"; "Dimensions (DxWxH) 140 x 150 x 86 mm"; "PCI-E 5.0 (16 pin) 1 (450W)".
 # ATX version: the spec table doesn't say; MSI's overview page says "ATX 3.1 Ready" and
-# "native PCIe 5.1 dual-color 16-pin cable".
+# "native PCIe 5.1 dual-color 16-pin cable" (earlier production batches were ATX 3.0 / PCIe 5.0).
 slug: msi-mag-a750gl-pcie5
 category: psu
 brand: MSI
 model: MAG A750GL PCIE5
 spec_source_url: https://www.msi.com/Power-Supply/MAG-A750GL-PCIE5/Specification
-spec_status: unverified
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   wattage_w: 750
   form_factor: atx

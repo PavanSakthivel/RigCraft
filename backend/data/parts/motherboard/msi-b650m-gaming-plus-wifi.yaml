@@ -7,8 +7,8 @@ brand: MSI
 model: B650M GAMING PLUS WIFI
 spec_source_url: https://www.msi.com/Motherboard/B650M-GAMING-PLUS-WIFI/Specification
 manual_url: https://www.msi.com/Motherboard/B650M-GAMING-PLUS-WIFI/support#manual
-spec_status: unverified
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   socket: AM5
   chipset: B650

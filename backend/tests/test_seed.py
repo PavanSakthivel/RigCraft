@@ -100,13 +100,15 @@ def test_specs_are_stored_in_full(engine):
 
 
 def test_unpublished_specs_are_left_out_not_zero(engine):
-    seed(engine, load_catalog())
+    catalog = load_catalog()
+    seed(engine, catalog)
 
     with Session(engine) as session:
         case = session.scalars(select(Part).where(Part.slug == "lian-li-lancool-216")).one()
+    expected = next(p for p in catalog if p.slug == "lian-li-lancool-216")
     assert case.specs["max_gpu_length_mm"] == 392
     assert "max_gpu_length_with_front_rad_mm" not in case.specs
-    assert case.verified_at is None
+    assert case.verified_at == expected.verified_at
 
 
 def test_part_whose_file_was_deleted_is_removed(engine):

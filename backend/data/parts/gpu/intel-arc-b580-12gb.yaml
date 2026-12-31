@@ -8,8 +8,8 @@ category: gpu
 brand: Intel
 model: Arc B580 12GB (Intel Limited Edition)
 spec_source_url: https://www.intel.com/content/www/us/en/products/sku/241598/intel-arc-b580-graphics/specifications.html
-spec_status: unverified
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   length_mm: 272
   width_mm: 115

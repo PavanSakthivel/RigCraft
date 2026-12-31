@@ -1,18 +1,20 @@
 # Source: Intel's specifications page (spec_source_url), read 2026-12-29 in a browser.
 # Intel lists the socket as FCLGA1700; boards call it LGA1700 (the check treats them as one).
-# Boxed cooler: not published. Intel's Laminar RM1 article doesn't list this CPU, and its
-# spec page doesn't say what is in the box, so the stock-cooler option isn't offered.
+# Boxed cooler: Intel Support Article 000005940 (included_cooler_source_url) confirms that
+# all boxed Intel Core K/KF/KS/XE/X desktop processors (including i7-14700K) ship without a thermal solution.
 # performance_tier 3: Core i7 under docs/performance-tiers.md.
 slug: intel-core-i7-14700k
 category: cpu
 brand: Intel
 model: Core i7-14700K
 spec_source_url: https://www.intel.com/content/www/us/en/products/sku/236783/intel-core-i7-processor-14700k-33m-cache-up-to-5-60-ghz/specifications.html
-spec_status: unverified   # check every value against the page, then set verified + date
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   socket: LGA1700
   tdp_w: 125                  # "Processor Base Power"
   max_turbo_power_w: 253     # "Maximum Turbo Power"
   memory_types_supported: [ddr5, ddr4]   # DDR5 up to 5600 MT/s, DDR4 up to 3200 MT/s
   performance_tier: 3
+  cooler_included: false
+  included_cooler_source_url: https://www.intel.com/content/www/us/en/support/articles/000005940/

@@ -1,19 +1,18 @@
-# Source: Lian Li A3-mATX product page (spec_source_url), read 2026-12-29.
-# The manual (manual_url, Google Drive) couldn't be opened here; check it for anything below.
+# Source: Lian Li A3-mATX product page & manual (spec_source_url, manual_url), verified 2026-12-31.
 # front_radiator_sizes_mm is []: the page lists radiator mounts only at the top
-# (360/240), side (360/280/240) and bottom (240), none at the front. RigCraft doesn't
-# model side or bottom radiators yet.
+# (360/240), side (360/280/240) and bottom (240, or 360 with bottom fans), none at the front.
+# RigCraft doesn't model side or bottom radiators yet.
 # The page warns that a bottom radiator with fans leaves no room for a GPU, and a 25 mm
-# bottom fan limits the GPU to 61 mm (3 slots) thick.
-# Not published: included fans, radiator thickness limits.
+# bottom fan limits the GPU to 61 mm (3 slots) thick. Ships with no pre-installed fans.
+# Not published: top radiator + fan thickness limit.
 slug: lian-li-a3-matx
 category: case
 brand: Lian Li
 model: A3-mATX
 spec_source_url: https://lian-li.com/product/a3-matx/
 manual_url: https://drive.google.com/file/d/1tcFbit3WGF2jKEV3rddMlXLq6CMyC1qw/view?usp=drive_link
-spec_status: unverified
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   supported_form_factors: [micro_atx, mini_itx]
   max_gpu_length_mm: 415
@@ -22,3 +21,4 @@ specs:
   supported_psu_form_factors: [atx, sfx, sfx_l]
   front_radiator_sizes_mm: []
   top_radiator_sizes_mm: [240, 360]
+  included_fans_summary: no pre-installed fans

@@ -8,8 +8,8 @@ brand: DeepCool
 model: CC560 V2
 spec_source_url: https://www.deepcool.com/products/Cases/CC560-V2-Mid-Tower-Airflow-Case/2023/17782.shtml
 manual_url: https://deepcool.com/download/pdf/CC560_V2.pdf
-spec_status: unverified
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   supported_form_factors: [atx, micro_atx, mini_itx]
   max_gpu_length_mm: 370

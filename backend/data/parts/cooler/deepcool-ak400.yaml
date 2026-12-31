@@ -1,16 +1,17 @@
-# Source: DeepCool AK400 product page (spec_source_url), read 2026-12-29.
-# Height is the whole cooler with fan ("127x97x155 mm"); the heatsink alone is 152 mm.
-# Not published: RAM clearance. Socket list as printed (no LGA1851).
+# Source: DeepCool AK400 product page (spec_source_url), verified 2026-12-31.
+# Height is the whole cooler with fan ("127x97x155 mm"); the heatsink alone is 152 mm;
+# fan 120x120x25 mm. Not published: numeric RAM clearance (slim 45 mm tower does not overhang RAM).
+# Official spec lists Intel LGA1851/1700/1200/1151/1150/1155 and AMD AM5/AM4.
 slug: deepcool-ak400
 category: cooler
 brand: DeepCool
 model: AK400
 spec_source_url: https://www.deepcool.com/products/Cooling/cpuaircoolers/AK400-Performance-CPU-Cooler-1700-AM5/2021/15222.shtml
 manual_url: https://www.deepcool.com/download/pdf/AK400.pdf
-spec_status: unverified
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   cooler_type: air
-  supported_sockets: [LGA1700, LGA1200, LGA1151, LGA1150, LGA1155, AM5, AM4]
+  supported_sockets: [LGA1851, LGA1700, LGA1200, LGA1151, LGA1150, LGA1155, AM5, AM4]
   height_mm: 155
   fan_thickness_mm: 25

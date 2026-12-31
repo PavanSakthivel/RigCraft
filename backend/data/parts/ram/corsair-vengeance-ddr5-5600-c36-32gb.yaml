@@ -1,15 +1,16 @@
-# Source: Corsair product page for CMK32GX5M2B5600C36 (spec_source_url), read 2026-12-29.
+# Source: Corsair product page for CMK32GX5M2B5600C36 (spec_source_url), verified 2026-12-31.
 # Corsair lists it for Intel 600/700/800 series boards (XMP).
-# Not published: module height.
+# Module height (35mm / 1.38") from Corsair's official memory module dimensions guide on corsair.com (VENGEANCE DDR5, CMK prefix).
 slug: corsair-vengeance-ddr5-5600-c36-32gb
 category: ram
 brand: Corsair
 model: VENGEANCE 32GB (2x16GB) DDR5 5600 CL36 (CMK32GX5M2B5600C36)
 spec_source_url: https://www.corsair.com/us/en/p/memory/cmk32gx5m2b5600c36/vengeancea-32gb-2x16gb-ddr5-dram-5600mhz-c36-memory-kit-a-black-cmk32gx5m2b5600c36
-spec_status: unverified
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   memory_type: ddr5
   modules_count: 2
   capacity_gb: 32
   speed_mts: 5600   # "Tested Speed"
+  module_height_mm: 35

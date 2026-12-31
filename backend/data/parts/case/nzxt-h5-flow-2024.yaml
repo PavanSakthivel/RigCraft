@@ -7,8 +7,8 @@ brand: NZXT
 model: H5 Flow (2024)
 spec_source_url: https://support.nzxt.com/hc/en-us/articles/40225168535451-H5-Flow-2024-Specs
 manual_url: https://support.nzxt.com/hc/en-us/articles/35757861720603-H5-Flow-2024-Downloads
-spec_status: unverified
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   supported_form_factors: [atx, micro_atx, mini_itx]   # page also lists E-ATX
   max_gpu_length_mm: 410

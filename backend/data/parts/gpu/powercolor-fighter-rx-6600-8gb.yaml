@@ -8,8 +8,8 @@ category: gpu
 brand: PowerColor
 model: Fighter AMD Radeon RX 6600 8GB GDDR6 (AXRX 6600 8GBD6-3DH)
 spec_source_url: https://www.powercolor.com/product-detail23.htm
-spec_status: unverified
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   length_mm: 200
   width_mm: 111

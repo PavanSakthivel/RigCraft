@@ -9,8 +9,8 @@ category: gpu
 brand: GIGABYTE
 model: GeForce RTX 5060 WINDFORCE OC 8G (GV-N5060WF2OC-8GD)
 spec_source_url: https://www.gigabyte.com/Graphics-Card/GV-N5060WF2OC-8GD/sp
-spec_status: unverified
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   length_mm: 199
   width_mm: 116

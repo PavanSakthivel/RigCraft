@@ -9,8 +9,8 @@ category: cpu
 brand: Intel
 model: Core i5-12400F
 spec_source_url: https://www.intel.com/content/www/us/en/products/sku/134587/intel-core-i512400f-processor-18m-cache-up-to-4-40-ghz/specifications.html
-spec_status: unverified   # check every value against the page, then set verified + date
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   socket: LGA1700
   tdp_w: 65                  # "Processor Base Power"
