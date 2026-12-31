@@ -6,8 +6,8 @@ brand: GIGABYTE
 model: B760M DS3H DDR4
 spec_source_url: https://www.gigabyte.com/Motherboard/B760M-DS3H-DDR4-rev-1x/sp
 manual_url: https://www.gigabyte.com/Motherboard/B760M-DS3H-DDR4-rev-1x/support#support-manual
-spec_status: unverified
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   socket: LGA1700
   chipset: B760

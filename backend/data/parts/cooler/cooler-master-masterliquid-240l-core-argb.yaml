@@ -1,18 +1,18 @@
-# Source: Cooler Master's MasterLiquid 240L Core ARGB page (spec_source_url), read 2026-12-29
-# in a browser. "Radiator Dimensions 277 x 119.6 x 27.2 mm"; two 120 x 120 x 25 mm fans.
-# Sockets: "Intel LGA 1851 / 1700 / 1200 / 1151 / 1150 / 1155 / 1156", "AMD AM5 / AM4 / ..."
-# (the older AMD sockets are left out here).
+# Source: Cooler Master's MasterLiquid 240L Core ARGB page (spec_source_url), verified 2026-12-31.
+# "Radiator Dimensions 277 x 119.6 x 27.2 mm"; two 120 x 120 x 25 mm fans.
+# Sockets per official spec sheet: Intel LGA 1851/1700/1200/1151/1150/1155/1156,
+# AMD AM5/AM4/AM3+/AM3/AM2+/AM2/FM2+/FM2/FM1.
 slug: cooler-master-masterliquid-240l-core-argb
 category: cooler
 brand: Cooler Master
 model: MasterLiquid 240L Core ARGB (240 mm AIO)
 spec_source_url: https://www.coolermaster.com/en-global/products/masterliquid-240l-core-argb.html
 manual_url: https://coolermaster.egnyte.com/dl/cGaeJhIVy8
-spec_status: unverified
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   cooler_type: aio
-  supported_sockets: [LGA1851, LGA1700, LGA1200, LGA1151, LGA1150, LGA1155, LGA1156, AM5, AM4]
+  supported_sockets: [LGA1851, LGA1700, LGA1200, LGA1151, LGA1150, LGA1155, LGA1156, AM5, AM4, AM3+, AM3, AM2+, AM2, FM2+, FM2, FM1]
   radiator_size_mm: 240
   radiator_thickness_mm: 27.2
   fan_thickness_mm: 25

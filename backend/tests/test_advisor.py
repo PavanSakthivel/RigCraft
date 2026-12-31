@@ -353,11 +353,11 @@ def test_every_preset_passes_all_checks_and_its_workload_guide(preset):
 
 
 def test_presets_stay_hidden_until_every_part_is_verified():
-    statuses = {slug: record.spec_status for slug, record in CATALOG.items()}
+    statuses = {slug: SpecStatus.UNVERIFIED for slug in CATALOG}
 
     result = available_presets(PRESETS, statuses)
 
-    assert result.presets == []  # every catalog part is unverified today
+    assert result.presets == []
     assert {h.slug for h in result.hidden} == {p.slug for p in PRESETS}
     assert "Not available yet" in result.pricing
 

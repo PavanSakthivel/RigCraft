@@ -8,8 +8,8 @@ category: gpu
 brand: ASRock
 model: Intel Arc B580 Challenger 12GB OC
 spec_source_url: https://www.asrock.com/Graphics-Card/Intel/Intel%20Arc%20B580%20Challenger%2012GB%20OC/
-spec_status: unverified
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   length_mm: 249
   width_mm: 132

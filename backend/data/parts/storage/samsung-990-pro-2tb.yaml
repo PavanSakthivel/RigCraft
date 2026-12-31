@@ -5,8 +5,8 @@ category: storage
 brand: Samsung
 model: 990 PRO 2TB (MZ-V9P2T0B)
 spec_source_url: https://www.samsung.com/us/computing/memory-storage/solid-state-drives/990-pro-pcie-4-0-nvme-ssd-2tb-mz-v9p2t0b-am/
-spec_status: unverified
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   interface: nvme
   form_factor: m2_2280

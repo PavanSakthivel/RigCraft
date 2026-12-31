@@ -1,17 +1,18 @@
 # Source: AMD's specifications for the Ryzen 7 5800X3D, shown on its amd.com support page
 # (spec_source_url), read 2026-12-29 in a browser.
 # Not published: package power (PPT), so max_turbo_power_w is left out and the PSU check
-# falls back to the TDP. Boxed cooler: the page has no "Thermal Solution" line, so it is left unknown. No integrated graphics.
+# falls back to the TDP. Boxed cooler: AMD's official specs list "Thermal Solution (PIB): Not Included". No integrated graphics.
 # performance_tier 3: Ryzen 7 under docs/performance-tiers.md.
 slug: amd-ryzen-7-5800x3d
 category: cpu
 brand: AMD
 model: Ryzen 7 5800X3D
 spec_source_url: https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-7-5800x3d.html
-spec_status: unverified   # check every value against the page, then set verified + date
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   socket: AM4
   tdp_w: 105                  # "Default TDP"
   memory_types_supported: [ddr4]   # "System Memory Type DDR4"
   performance_tier: 3
+  cooler_included: false     # "Thermal Solution (PIB) Not Included"

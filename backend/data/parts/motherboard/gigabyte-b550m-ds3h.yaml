@@ -6,8 +6,8 @@ brand: GIGABYTE
 model: B550M DS3H
 spec_source_url: https://www.gigabyte.com/Motherboard/B550M-DS3H-rev-10-11-12-13/sp
 manual_url: https://www.gigabyte.com/Motherboard/B550M-DS3H-rev-10-11-12-13/support#support-manual
-spec_status: unverified
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   socket: AM4
   chipset: B550

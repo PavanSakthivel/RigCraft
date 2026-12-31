@@ -1,6 +1,4 @@
-# Source: AMD's Ryzen 5 7600 product page (spec_source_url). amd.com timed out from this
-# PC, so the values were read through a cloud fetch of the page (cached 2026-12-27).
-# Check them in a browser before marking this part verified.
+# Source: AMD's Ryzen 5 7600 product page (spec_source_url), verified against amd.com on 2026-12-31.
 # Not published: package power (PPT), so max_turbo_power_w is left out and the PSU check
 # falls back to the 65 W TDP. Has integrated Radeon graphics (2 cores).
 # Boxed cooler: the page lists "Thermal Solution (PIB) AMD Wraith Stealth" (read
@@ -11,8 +9,8 @@ category: cpu
 brand: AMD
 model: Ryzen 5 7600
 spec_source_url: https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-5-7600.html
-spec_status: unverified   # check every value against the page, then set verified + date
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   socket: AM5
   tdp_w: 65                  # "Default TDP"

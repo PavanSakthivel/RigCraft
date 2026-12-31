@@ -1,12 +1,12 @@
-# Source: Corsair RM850e page, CP-9020296 (spec_source_url), read 2026-12-29.
-# "Dimensions 140x150x86": ATX units are 150 mm wide and 86 mm tall, so 140 mm is the length.
+# Source: Corsair RM850e product page & Corsair Explorer docs, CP-9020296 (spec_source_url), verified 2026-12-31.
+# Dimensions confirmed as 140 mm (L) x 150 mm (W) x 86 mm (H); ATX 3.1 certified; native 12V-2x6 cable included.
 slug: corsair-rm850e
 category: psu
 brand: Corsair
 model: RM850e (CP-9020296)
 spec_source_url: https://www.corsair.com/us/en/p/psu/cp-9020296-na/rme-series-rm850e-fully-modular-low-noise-atx-power-supply-cp-9020296-na
-spec_status: unverified
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   wattage_w: 850
   form_factor: atx

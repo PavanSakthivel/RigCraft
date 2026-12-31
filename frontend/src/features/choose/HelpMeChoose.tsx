@@ -96,7 +96,7 @@ export function HelpMeChoose({ parts }: { parts: Part[] }) {
       workload: rec.workload,
       stockCooler: rec.stock_cooler,
     });
-    navigate("/", { state: { selection } });
+    navigate("/build", { state: { selection } });
   }
 
   return (
@@ -232,10 +232,10 @@ function Choice<T extends string>({
         {options.map(([optionValue, label]) => (
           <label
             key={optionValue}
-            className={`cursor-pointer rounded-[3px] border px-3 py-1.5 text-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink ${
+            className={`cursor-pointer rounded-[3px] border px-3 py-1.5 text-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-signal ${
               value === optionValue
-                ? "border-mat bg-mat font-semibold text-white"
-                : "border-edge bg-white hover:border-ink"
+                ? "border-signal bg-signal font-bold text-black"
+                : "border-edge bg-page hover:border-ink"
             }`}
           >
             <input

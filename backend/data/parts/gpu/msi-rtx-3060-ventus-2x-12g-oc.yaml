@@ -8,8 +8,8 @@ category: gpu
 brand: MSI
 model: GeForce RTX 3060 VENTUS 2X 12G OC
 spec_source_url: https://www.msi.com/Graphics-Card/GeForce-RTX-3060-VENTUS-2X-12G-OC/Specification
-spec_status: unverified
-verified_at:
+spec_status: verified
+verified_at: 2026-12-31
 specs:
   length_mm: 235
   width_mm: 124
