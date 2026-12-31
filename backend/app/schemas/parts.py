@@ -122,7 +122,16 @@ class MotherboardSpecs(Spec):
     memory_type: MemoryType
     ram_slots: PositiveInt
     m2_slots: NonNegativeInt
-    m2_sata_sharing_notes: str | None = None
+    # Whether using an M.2 slot switches off SATA ports (or the reverse). None = not looked
+    # up yet; False = the maker's storage footnotes list no such sharing.
+    m2_shares_sata: bool | None = None
+    m2_sata_sharing_notes: str | None = None  # the maker's words, when it shares
+
+    @model_validator(mode="after")
+    def check_sharing_notes(self) -> Self:
+        if self.m2_sata_sharing_notes is not None and self.m2_shares_sata is not True:
+            raise ValueError("m2_sata_sharing_notes needs m2_shares_sata: true")
+        return self
 
 
 class RamSpecs(Spec):

@@ -90,6 +90,11 @@ class Build:
                 f"{cpu.brand} doesn't publish the height of the {cpu.specs.included_cooler}, "
                 f"the cooler in the {cpu.model} box, so it can't be checked against the case."
             )
+        # Boxed coolers' makers don't publish how much room they leave above the RAM.
+        self.unpublished_notes["cooler.ram_clearance_mm"] = (
+            f"{cpu.brand} doesn't publish how much room the {cpu.specs.included_cooler} leaves "
+            "above the RAM, so the RAM height can't be checked against it."
+        )
 
     def parts_in(self, category: Category) -> list[PartRecord]:
         return self._parts.get(category, [])
