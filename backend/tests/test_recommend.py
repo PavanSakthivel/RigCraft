@@ -38,7 +38,11 @@ SPECS = {
         "performance_tier": 3,
     },
     "storage": {"interface": "nvme", "form_factor": "m2_2280", "capacity_gb": 1000, "pcie_gen": 4},
-    "cooler": {"cooler_type": "air", "supported_sockets": ["AM5", "LGA1700"], "height_mm": 150},
+    "cooler": {
+        "cooler_type": "air",
+        "supported_sockets": ["AM5", "AM4", "LGA1700"],
+        "height_mm": 150,
+    },
     "psu": {
         "wattage_w": 750,
         "form_factor": "atx",

@@ -28,7 +28,13 @@ SPECS = {
         "ram_slots": 4,
         "m2_slots": 2,
     },
-    "ram": {"memory_type": "ddr5", "modules_count": 2, "capacity_gb": 32, "speed_mts": 6000},
+    "ram": {
+        "memory_type": "ddr5",
+        "modules_count": 2,
+        "capacity_gb": 32,
+        "speed_mts": 6000,
+        "module_height_mm": 35,
+    },
     "gpu": {
         "length_mm": 280,
         "width_mm": 120,
@@ -41,7 +47,12 @@ SPECS = {
         "performance_tier": 3,
     },
     "storage": {"interface": "nvme", "form_factor": "m2_2280", "capacity_gb": 1000, "pcie_gen": 4},
-    "cooler": {"cooler_type": "air", "supported_sockets": ["AM5"], "height_mm": 150},
+    "cooler": {
+        "cooler_type": "air",
+        "supported_sockets": ["AM5"],
+        "height_mm": 150,
+        "ram_clearance_mm": 40,
+    },
     "psu": {
         "wattage_w": 750,
         "form_factor": "atx",
@@ -214,6 +225,7 @@ def test_saved_build_analysis_uses_its_radiator_position(client):
     assert report["compatible"] is True  # air cooler: radiator checks don't apply
     assert {s["check_id"] for s in report["not_applicable"]} == {
         "radiator-size",
+        "radiator-thickness",
         "gpu-length-front-radiator",
     }
 

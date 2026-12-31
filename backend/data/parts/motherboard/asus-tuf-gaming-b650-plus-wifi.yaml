@@ -6,6 +6,8 @@ slug: asus-tuf-gaming-b650-plus-wifi
 category: motherboard
 brand: ASUS
 model: TUF GAMING B650-PLUS WIFI
+# Storage footnotes on the spec page, read 2026-12-31: the only sharing listed is "M.2_3 shares
+# bandwidth with PCIEX16_2", so no M.2 slot shares lanes with the 4 SATA ports.
 spec_source_url: https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-b650-plus-wifi/techspec/
 manual_url: https://www.asus.com/motherboards-components/motherboards/tuf-gaming/tuf-gaming-b650-plus-wifi/helpdesk_manual?model2Name=TUF-GAMING-B650-PLUS-WIFI
 spec_status: verified
@@ -17,3 +19,4 @@ specs:
   memory_type: ddr5
   ram_slots: 4
   m2_slots: 3
+  m2_shares_sata: false

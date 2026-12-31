@@ -27,7 +27,13 @@ FILLER = {
         "ram_slots": 4,
         "m2_slots": 2,
     },
-    "ram": {"memory_type": "ddr5", "modules_count": 2, "capacity_gb": 32, "speed_mts": 6000},
+    "ram": {
+        "memory_type": "ddr5",
+        "modules_count": 2,
+        "capacity_gb": 32,
+        "speed_mts": 6000,
+        "module_height_mm": 35,
+    },
     "gpu": {
         "length_mm": 280,
         "width_mm": 120,
@@ -39,7 +45,13 @@ FILLER = {
         "vram_gb": 12,
         "performance_tier": 3,
     },
-    "cooler": {"cooler_type": "air", "supported_sockets": ["AM5"], "height_mm": 150},
+    "storage": {"interface": "nvme", "form_factor": "m2_2280", "capacity_gb": 1000, "pcie_gen": 4},
+    "cooler": {
+        "cooler_type": "air",
+        "supported_sockets": ["AM5"],
+        "height_mm": 150,
+        "ram_clearance_mm": 40,
+    },
     "psu": {
         "wattage_w": 750,
         "length_mm": 150,
@@ -55,6 +67,8 @@ FILLER = {
         "supported_psu_form_factors": ["atx"],
         "front_radiator_sizes_mm": [240, 280, 360],
         "top_radiator_sizes_mm": [240],
+        "front_rad_max_thickness_mm": 60,
+        "top_rad_max_thickness_mm": 55,
     },
 }
 
@@ -99,6 +113,44 @@ RM750E = (
     "rm750e-fully-modular-low-noise-atx-power-supply-cp-9020262-na"
 )
 
+THREADRIPPER_7960X = (
+    "https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen-threadripper/"
+    "ryzen-threadripper-7000-series/amd-ryzen-threadripper-7960x.html"
+)
+AK400 = (
+    "https://www.deepcool.com/products/Cooling/cpuaircoolers/"
+    "AK400-Performance-CPU-Cooler-1700-AM5/2021/15222.shtml"
+)
+VENGEANCE_DDR5_4X16 = (
+    "https://www.corsair.com/us/en/p/memory/cmk64gx5m4b6000c36/vengeance-64gb-4x16gb-ddr5-"
+    "dram-6000mt-s-cl36-memory-kit-black-cmk64gx5m4b6000c36"
+)
+STRIX_B650E_I = (
+    "https://rog.asus.com/motherboards/rog-strix/rog-strix-b650e-i-gaming-wifi-model/spec/"
+)
+B550M_PRO4 = "https://www.asrock.com/mb/AMD/B550M%20Pro4/index.asp#Specification"
+EVO_990_PLUS = (
+    "https://download.semiconductor.samsung.com/resources/data-sheet/"
+    "samsung_nvme_ssd_990_evo_plus_datasheet_rev.1.0_10139908980019.pdf"
+)
+EVO_870 = (
+    "https://www.samsung.com/us/computing/memory-storage/solid-state-drives/"
+    "870-evo-sata-2-5-ssd-1tb-mz-77e1t0b-am/"
+)
+# Corsair's table of module heights: VENGEANCE RGB DDR5 (CMH) is 44 mm tall.
+CORSAIR_RAM_HEIGHTS = (
+    "https://help.corsair.com/hc/en-us/articles/34381966388881-RAM-Memory-Module-Dimensions"
+)
+LF3_PRO_240 = "https://www.arctic.de/en/Liquid-Freezer-III-Pro-240/ACFRE00178A"
+H5_FLOW_2024 = "https://support.nzxt.com/hc/en-us/articles/40225168535451-H5-Flow-2024-Specs"
+PRIME_5080 = (
+    "https://www.asus.com/motherboards-components/graphics-cards/prime/prime-rtx5080-o16g/techspec/"
+)
+CX650 = (
+    "https://www.corsair.com/us/en/p/psu/cp-9020278-na/"
+    "cx-series-cx650-650-watt-80-plus-bronze-atx-power-supply-cp-9020278-na"
+)
+
 BY_ID = {item.id: item for item in CHECKS}
 FRONT, TOP = RadiatorPosition.FRONT, RadiatorPosition.TOP
 
@@ -119,8 +171,17 @@ def part(category, source="https://example.com/made-up", **specs):
 
 
 def aio(source="https://example.com/made-up", **specs):
-    defaults = {"cooler_type": "aio", "height_mm": None, "radiator_size_mm": 360}
+    defaults = {
+        "cooler_type": "aio",
+        "height_mm": None,
+        "ram_clearance_mm": None,
+        "radiator_size_mm": 360,
+    }
     return part("cooler", source, **(defaults | specs))
+
+
+# An AIO whose maker publishes its thickness, so the radiator-thickness check can run.
+THICKNESS = {"radiator_thickness_mm": 27, "fan_thickness_mm": 25}
 
 
 def run(check_id, *parts, position=None):
@@ -234,6 +295,89 @@ FIT_FAILURES = [
         "= 763-783 W steady",
         id="14900k-and-4090-on-750w",
     ),
+    pytest.param(
+        "cooler-socket",
+        [
+            part("cpu", THREADRIPPER_7960X, socket="sTR5"),
+            part("cooler", AK400, supported_sockets=["LGA1851", "LGA1700", "AM5", "AM4"]),
+        ],
+        None,
+        "uses socket sTR5",
+        id="ak400-on-threadripper",
+    ),
+    pytest.param(
+        "ram-slots",
+        [
+            part("ram", VENGEANCE_DDR5_4X16, modules_count=4),
+            part("motherboard", STRIX_B650E_I, ram_slots=2),
+        ],
+        None,
+        "4 sticks vs 2 slots",
+        id="four-sticks-on-mini-itx-board",
+    ),
+    pytest.param(
+        "m2-slots",
+        [
+            part("storage", EVO_990_PLUS),
+            part("storage", EVO_990_PLUS),
+            part("storage", EVO_990_PLUS),
+            part("motherboard", B550M_PRO4, m2_slots=2),
+        ],
+        None,
+        "3 M.2 drives vs 2 M.2 slots",
+        id="three-990-evo-plus-on-b550m-pro4",
+    ),
+    pytest.param(
+        "ram-height",
+        [
+            part("ram", CORSAIR_RAM_HEIGHTS, module_height_mm=44),
+            part("cooler", AK620, height_mm=160, ram_clearance_mm=43),
+        ],
+        None,
+        "44 mm RAM vs 43 mm clearance",
+        id="vengeance-rgb-under-ak620",
+    ),
+    pytest.param(
+        "radiator-thickness",
+        [
+            aio(LF3_PRO_240, radiator_size_mm=240, radiator_thickness_mm=38, fan_thickness_mm=25),
+            part("case", H5_FLOW_2024, top_rad_max_thickness_mm=55),
+        ],
+        TOP,
+        "38 mm radiator + 25 mm fans = 63 mm radiator with its fans vs 55 mm limit",
+        id="liquid-freezer-iii-pro-240-on-top-of-h5-flow",
+    ),
+]
+
+# Checks whose worst verdict is a Warning: they need a cited case too.
+WARNING_CASES = [
+    pytest.param(
+        "gpu-power",
+        [
+            part("gpu", PRIME_5080, power_connector_type="12v2x6"),
+            part("psu", CX650, has_native_12v2x6=False),
+        ],
+        None,
+        "adapter that comes with the card",
+        id="prime-5080-on-cx650",
+    ),
+    pytest.param(
+        "m2-sata-sharing",
+        [
+            part("storage", EVO_990_PLUS),
+            part("storage", EVO_870, interface="sata", form_factor="2.5in", pcie_gen=None),
+            part(
+                "motherboard",
+                B550M_PRO4,
+                m2_shares_sata=True,
+                m2_sata_sharing_notes="M2_2 and SATA3_5_6 share lanes. If either one of them is "
+                "in use, the other one will be disabled.",
+            ),
+        ],
+        None,
+        "M2_2 and SATA3_5_6 share lanes",
+        id="990-evo-plus-and-870-evo-on-b550m-pro4",
+    ),
 ]
 
 
@@ -248,8 +392,19 @@ def test_real_parts_that_do_not_fit(check_id, parts, position, expected):
     assert all("example.com" not in str(link.spec_source_url) for link in result.links)
 
 
+@pytest.mark.parametrize(("check_id", "parts", "position", "expected"), WARNING_CASES)
+def test_real_parts_that_need_a_warning(check_id, parts, position, expected):
+    result = run(check_id, *parts, position=position)
+
+    assert result.verdict is Verdict.WARNING
+    assert expected in result.message
+    assert len(result.links) == len(parts)
+    assert all("example.com" not in str(link.spec_source_url) for link in result.links)
+
+
 def test_every_check_has_a_cited_failure_case():
-    assert {case.values[0] for case in FIT_FAILURES} == set(BY_ID)
+    cases = [case.values[0] for case in [*FIT_FAILURES, *WARNING_CASES]]
+    assert sorted(cases) == sorted(BY_ID)  # one each
     assert len(BY_ID) == len(CHECKS)  # no two checks share an id
 
 
@@ -257,9 +412,11 @@ def test_every_check_has_a_cited_failure_case():
     ("parts", "position"),
     [
         (full_build(), None),
-        (full_build(cooler=aio(radiator_size_mm=240)), TOP),
+        (full_build(cooler=aio(radiator_size_mm=240, **THICKNESS)), TOP),
         (
-            full_build(cooler=aio(), case=part("case", max_gpu_length_with_front_rad_mm=300)),
+            full_build(
+                cooler=aio(**THICKNESS), case=part("case", max_gpu_length_with_front_rad_mm=300)
+            ),
             FRONT,
         ),
     ],
@@ -289,8 +446,9 @@ def test_intels_fclga_name_matches_a_boards_lga_name():
 
 @pytest.mark.parametrize("position", [FRONT, TOP, None])
 def test_missing_info_about_an_aio_build_blocks_compatible(position):
-    """Front: no published limit. None: position not chosen. Top needs no optional spec."""
-    parts = full_build(cooler=aio(radiator_size_mm=240))
+    """Front: no published GPU limit with a radiator, so only an estimate. None: position
+    not chosen. Top: every spec the radiator checks need is published."""
+    parts = full_build(cooler=aio(radiator_size_mm=240, **THICKNESS))
 
     report = run_checks(Build(parts, position), CHECKS)
 
@@ -617,7 +775,7 @@ def test_psu_wattage_additional_cases():
 def test_empty_build_returns_all_unknown():
     report = run_checks(Build([]), CHECKS)
 
-    assert len(report.results) == len(CHECKS) == 10
+    assert len(report.results) == len(CHECKS) == 17
     assert all(r.verdict is Verdict.UNKNOWN for r in report.results)
     assert report.compatible is False
     assert report.not_applicable == []
@@ -673,8 +831,10 @@ def test_stock_cooler_never_passes_the_whole_build_without_its_height():
     parts["cpu"] = part("cpu", **WRAITH)
     report = run_checks(Build(parts.values(), stock_cooler=True), CHECKS)
 
+    unknown = [r for r in report.results if r.verdict is Verdict.UNKNOWN]
     assert report.compatible is False
-    assert report.counts[Verdict.UNKNOWN] == 1
+    assert [r.check_id for r in unknown] == ["cooler-height", "ram-height"]
+    assert all("doesn't publish" in r.message for r in unknown)
 
 
 @pytest.mark.parametrize(
@@ -689,3 +849,119 @@ def test_stock_cooler_never_passes_the_whole_build_without_its_height():
 def test_stock_cooler_needs_a_cpu_that_has_one_and_no_other_cooler(parts, message):
     with pytest.raises(ValueError, match=message):
         Build(parts, stock_cooler=True)
+
+
+def test_cooler_socket_matches_names_written_differently():
+    result = run(
+        "cooler-socket",
+        part("cpu", socket="FCLGA1700"),
+        part("cooler", supported_sockets=["LGA 1700"]),
+    )
+    assert result.verdict is Verdict.PASS
+
+
+def test_stock_cooler_always_fits_its_own_cpu():
+    result = run_check(Build([part("cpu", **WRAITH)], stock_cooler=True), BY_ID["cooler-socket"])
+    assert result.verdict is Verdict.PASS
+
+
+@pytest.mark.parametrize(("sticks", "verdict"), [(4, Verdict.PASS), (6, Verdict.ERROR)])
+def test_ram_slots_exactly_full_fits(sticks, verdict):
+    result = run("ram-slots", part("ram", modules_count=sticks), part("motherboard", ram_slots=4))
+    assert result.verdict is verdict
+
+
+def test_m2_slots_count_only_m2_drives():
+    sata = part("storage", interface="sata", form_factor="2.5in", pcie_gen=None)
+    drives = [part("storage"), part("storage"), sata, sata]
+    result = run("m2-slots", *drives, part("motherboard", m2_slots=2))
+    assert result.verdict is Verdict.PASS
+    assert result.math == "2 M.2 drives vs 2 M.2 slots"
+
+
+def test_storage_checks_wait_for_a_drive():
+    result = run("m2-slots", part("motherboard"))
+    assert result.verdict is Verdict.UNKNOWN
+    assert result.missing_parts == [Category.STORAGE]
+
+
+SATA_DRIVE = {"interface": "sata", "form_factor": "2.5in", "pcie_gen": None}
+
+
+@pytest.mark.parametrize(
+    ("drives", "board", "verdict"),
+    [
+        ([{}], {}, Verdict.PASS),  # only M.2: nothing to share with
+        ([SATA_DRIVE, SATA_DRIVE], {}, Verdict.PASS),
+        ([{}, SATA_DRIVE], {}, Verdict.UNKNOWN),  # not looked up
+        ([{}, SATA_DRIVE], {"m2_shares_sata": False}, Verdict.PASS),
+        ([{}, SATA_DRIVE], {"m2_shares_sata": True}, Verdict.WARNING),
+    ],
+    ids=["m2-only", "sata-only", "not-looked-up", "maker-lists-none", "shares-without-note"],
+)
+def test_m2_sata_sharing(drives, board, verdict):
+    storage = [part("storage", **d) for d in drives]
+    result = run("m2-sata-sharing", *storage, part("motherboard", **board))
+    assert result.verdict is verdict
+
+
+def test_sharing_note_needs_the_flag():
+    with pytest.raises(ValueError, match="m2_shares_sata"):
+        part("motherboard", m2_sata_sharing_notes="M2_2 shares with SATA5")
+
+
+@pytest.mark.parametrize(
+    ("connector", "native", "verdict"),
+    [
+        ("none", False, Verdict.PASS),
+        ("8pin", False, Verdict.PASS),
+        ("12v2x6", True, Verdict.PASS),
+        ("12v2x6", False, Verdict.WARNING),
+    ],
+)
+def test_gpu_power(connector, native, verdict):
+    result = run(
+        "gpu-power",
+        part("gpu", power_connector_type=connector),
+        part("psu", has_native_12v2x6=native),
+    )
+    assert result.verdict is verdict
+
+
+@pytest.mark.parametrize(("position", "limit"), [(TOP, 52), (FRONT, 60)])
+def test_radiator_thickness_exactly_at_the_limit_fits(position, limit):
+    case = part("case", top_rad_max_thickness_mm=limit, front_rad_max_thickness_mm=limit)
+    result = run("radiator-thickness", aio(**THICKNESS), case, position=position)
+    assert result.verdict is Verdict.PASS
+    assert (
+        result.math
+        == f"27 mm radiator + 25 mm fans = 52 mm radiator with its fans vs {limit} mm limit"
+    )
+
+
+def test_radiator_thickness_is_unknown_when_the_case_doesnt_publish_it():
+    case = part("case", top_rad_max_thickness_mm=None)
+    result = run("radiator-thickness", aio(**THICKNESS), case, position=TOP)
+    assert result.verdict is Verdict.UNKNOWN
+    assert "case.top_rad_max_thickness_mm" in result.message
+
+
+def test_radiator_thickness_waits_for_the_position():
+    result = run("radiator-thickness", aio(**THICKNESS), part("case"), position=None)
+    assert result.verdict is Verdict.UNKNOWN
+    assert result.missing_choices == ["build.radiator_position"]
+
+
+@pytest.mark.parametrize(
+    ("check_id", "cooler"),
+    [("radiator-thickness", part("cooler")), ("ram-height", aio())],
+)
+def test_cooler_type_decides_which_clearance_checks_apply(check_id, cooler):
+    result = run(check_id, cooler, part("case"), part("ram"))
+    assert isinstance(result, SkippedCheck)
+
+
+def test_ram_height_is_unknown_when_the_cooler_maker_doesnt_publish_clearance():
+    result = run("ram-height", part("ram"), part("cooler", ram_clearance_mm=None))
+    assert result.verdict is Verdict.UNKNOWN
+    assert result.missing_fields == ["cooler.ram_clearance_mm"]

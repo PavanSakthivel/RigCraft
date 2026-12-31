@@ -15,4 +15,5 @@ specs:
   memory_type: ddr4
   ram_slots: 4
   m2_slots: 2
+  m2_shares_sata: true
   m2_sata_sharing_notes: "M2_2 shares bandwidth with SATA6G_56. When M.2_2 is populated, SATA6G_56 will be disabled."

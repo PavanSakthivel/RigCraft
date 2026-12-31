@@ -6,14 +6,14 @@
 - slug: budget-1080p-intel-matx
   name: Budget 1080p, Intel, compact mATX
   workload: gaming_1080p
-  description: Six-core Intel with an RTX 5060 in a small mATX case and an air cooler.
+  description: Six-core Intel with an RTX 5060 in a small mATX case and a dual-fan air cooler.
   part_slugs:
     - intel-core-i5-14400f
     - asus-prime-b760m-a-wifi
     - corsair-vengeance-ddr5-5600-c36-32gb
     - asus-dual-rtx-5060-oc-8gb
     - samsung-990-evo-plus-1tb
-    - deepcool-ak400
+    - arctic-freezer-36
     - corsair-cx650
     - lian-li-a3-matx
 - slug: am5-1080p-high-refresh-aio

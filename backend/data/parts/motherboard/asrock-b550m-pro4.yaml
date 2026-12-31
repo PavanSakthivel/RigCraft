@@ -15,4 +15,5 @@ specs:
   memory_type: ddr4
   ram_slots: 4
   m2_slots: 2
+  m2_shares_sata: true
   m2_sata_sharing_notes: "M2_2 and SATA3_5_6 share lanes. If either one of them is in use, the other one will be disabled."
