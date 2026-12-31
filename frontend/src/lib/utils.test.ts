@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 
 describe("cn", () => {
   it("resolves through the @/ alias and lets the later Tailwind class win", () => {
-    expect(cn("px-2 text-ink", false && "hidden", "px-4")).toBe("text-ink px-4");
+    const hidden = false;
+    expect(cn("px-2 text-ink", hidden && "hidden", "px-4")).toBe("text-ink px-4");
   });
 });

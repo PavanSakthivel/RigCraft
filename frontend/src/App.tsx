@@ -6,6 +6,7 @@ import { useApi } from "./api/useApi";
 import { Builder } from "./features/builder/Builder";
 import { EMPTY_SELECTION, selectionFrom, type Selection } from "./features/builder/selection";
 import { HelpMeChoose } from "./features/choose/HelpMeChoose";
+import { Landing } from "./features/landing/Landing";
 
 const fetchParts = () => api.listParts();
 const fetchBuild = (slug: string) => api.getBuild(slug);
@@ -13,18 +14,14 @@ const fetchBuild = (slug: string) => api.getBuild(slug);
 export default function App() {
   const parts = useApi("parts", fetchParts);
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6 lg:px-8">
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 text-white">
-        <div className="max-w-2xl">
-          <Link to="/" className="wide text-3xl font-extrabold leading-none tracking-tight focus-visible:outline-white">
-            RigCraft
-          </Link>
-          <p className="mt-2 text-sm text-mat-text">
-            Check a PC build part by part. Every verdict shows its maths and where the numbers came from.
-          </p>
-        </div>
+    <div className="mx-auto max-w-7xl px-4 pb-10 pt-5 sm:px-6 lg:px-8">
+      <header className="mb-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-rule pb-5">
+        <Link to="/" className="wide flex items-center gap-2.5 text-2xl font-extrabold leading-none tracking-tight">
+          <span aria-hidden="true" className="size-2.5 bg-signal" />
+          RigCraft
+        </Link>
         <nav className="flex gap-1 text-sm font-semibold" aria-label="Main">
-          <NavLink to="/" end className={navClass}>
+          <NavLink to="/build" className={navClass}>
             Builder
           </NavLink>
           <NavLink to="/choose" className={navClass}>
@@ -37,16 +34,17 @@ export default function App() {
           {parts.error}
         </p>
       ) : !parts.data ? (
-        <p className="text-sm text-mat-text">Loading parts…</p>
+        <p className="text-sm text-ink-soft">Loading parts…</p>
       ) : (
         <Routes>
-          <Route path="/" element={<Home parts={parts.data} />} />
+          <Route path="/" element={<Landing parts={parts.data} />} />
+          <Route path="/build" element={<Home parts={parts.data} />} />
           <Route path="/choose" element={<HelpMeChoose parts={parts.data} />} />
           <Route path="/b/:slug" element={<SavedBuild parts={parts.data} />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       )}
-      <footer className="mt-10 max-w-2xl text-xs leading-relaxed text-mat-text">
+      <footer className="mt-12 max-w-2xl border-t border-rule pt-5 text-xs leading-relaxed text-ink-soft">
         Specs marked unverified were typed in from the maker's page and haven't been hand-checked yet. No
         prices are shown until real price snapshots exist.
       </footer>
@@ -55,8 +53,8 @@ export default function App() {
 }
 
 function navClass({ isActive }: { isActive: boolean }) {
-  return `semiwide rounded-[3px] px-3 py-1.5 focus-visible:outline-white ${
-    isActive ? "bg-sheet text-ink" : "text-mat-text hover:bg-mat-deep hover:text-white"
+  return `semiwide rounded-[3px] px-3 py-1.5 ${
+    isActive ? "bg-signal text-black" : "text-ink-soft hover:bg-raise hover:text-ink"
   }`;
 }
 
@@ -67,7 +65,7 @@ function Home({ parts }: { parts: Part[] }) {
   return (
     <>
       {recommended && (
-        <p className="mb-4 text-sm text-mat-text">
+        <p className="mb-4 text-sm text-ink-soft">
           Your recommended build. Change any part and the checks run again.
         </p>
       )}
@@ -82,11 +80,11 @@ function SavedBuild({ parts }: { parts: Part[] }) {
   if (build.error) {
     return (
       <p role="alert" className="sheet border-err text-sm">
-        {build.error} <Link to="/" className="font-semibold underline">Start a new build</Link>
+        {build.error} <Link to="/build" className="font-semibold underline">Start a new build</Link>
       </p>
     );
   }
-  if (!build.data) return <p className="text-sm text-mat-text">Opening build {slug}…</p>;
+  if (!build.data) return <p className="text-sm text-ink-soft">Opening build {slug}…</p>;
   const bySlug = new Map(parts.map((p) => [p.slug, p]));
   const initial = selectionFrom(
     build.data.parts.map((p) => p.slug),
@@ -99,8 +97,8 @@ function SavedBuild({ parts }: { parts: Part[] }) {
   );
   return (
     <>
-      <p className="mb-4 text-sm text-mat-text">
-        Saved build <span className="font-semibold text-white">{slug}</span>. Changes here don't alter it; save again for a new link.
+      <p className="mb-4 text-sm text-ink-soft">
+        Saved build <span className="font-semibold text-ink">{slug}</span>. Changes here don't alter it; save again for a new link.
       </p>
       <Builder key={slug} parts={parts} initial={initial} />
     </>
@@ -110,7 +108,7 @@ function SavedBuild({ parts }: { parts: Part[] }) {
 function NotFound() {
   return (
     <p className="sheet text-sm">
-      Nothing here. <Link to="/" className="font-semibold underline">Start a build</Link>
+      Nothing here. <Link to="/build" className="font-semibold underline">Start a build</Link>
     </p>
   );
 }
