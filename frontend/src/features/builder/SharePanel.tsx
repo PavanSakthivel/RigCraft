@@ -43,28 +43,28 @@ export function SharePanel({ build }: { build: BuildIn }) {
           type="button"
           onClick={save}
           disabled={saving || build.part_slugs.length === 0}
-          className="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 disabled:cursor-not-allowed disabled:bg-stone-300"
+          className="btn"
         >
           {saving ? "Saving…" : "Save and get a share link"}
         </button>
         {link && (
           <>
-            <a href={link} className="font-mono text-sm text-indigo-700 underline" data-testid="share-link">
+            <a href={link} className="min-w-0 break-all text-sm font-semibold underline" data-testid="share-link">
               {link}
             </a>
             <button
               type="button"
               onClick={() => navigator.clipboard?.writeText(link).then(() => setCopied(true))}
-              className="text-xs font-medium text-stone-600 hover:text-stone-900"
+              className="link-quiet"
             >
               {copied ? "Copied" : "Copy"}
             </button>
           </>
         )}
       </div>
-      {saved && !link && <p className="text-xs text-stone-500">The build changed since you saved it; save again for a new link.</p>}
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-      <form onSubmit={open} className="flex gap-2">
+      {saved && !link && <p className="text-xs text-ink-soft">The build changed since you saved it; save again for a new link.</p>}
+      {error && <p role="alert" className="text-sm text-err">{error}</p>}
+      <form onSubmit={open} className="flex gap-1">
         <label htmlFor="build-code" className="sr-only">
           Build code or link
         </label>
@@ -73,9 +73,9 @@ export function SharePanel({ build }: { build: BuildIn }) {
           value={code}
           onChange={(e) => setCode(e.target.value)}
           placeholder="Open a build by code or link"
-          className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+          className="field"
         />
-        <button type="submit" className="rounded-lg border border-stone-300 px-3 py-2 text-sm font-medium hover:bg-stone-100">
+        <button type="submit" className="btn-plain">
           Open
         </button>
       </form>

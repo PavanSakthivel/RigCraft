@@ -30,7 +30,7 @@ describe("diagnostics", () => {
 
     const headings = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
     expect(headings).toEqual(["Errors (1)", "Warnings (1)", "Unknowns (1)", "Passes (1)"]);
-    expect(screen.getByText("1 + 1 = 3")).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "How this was worked out" })).toHaveTextContent("1 + 1= 3");
     expect(screen.getByRole("status")).toHaveTextContent("Not compatible");
   });
 

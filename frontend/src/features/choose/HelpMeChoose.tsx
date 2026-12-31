@@ -100,13 +100,13 @@ export function HelpMeChoose({ parts }: { parts: Part[] }) {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-6">
       <Card title="Help me choose">
-        <p className="mb-4 text-sm text-stone-600">
+        <p className="mb-5 max-w-prose text-sm text-ink-soft">
           Answer a few questions and RigCraft picks a whole build from its catalog, checked part by part. It asks
           about use and taste, not money: there are no prices yet.
         </p>
-        <form onSubmit={submit} className="space-y-4">
+        <form onSubmit={submit} className="space-y-5">
           <Choice
             name="use_case"
             legend="What is the PC mainly for?"
@@ -129,16 +129,16 @@ export function HelpMeChoose({ parts }: { parts: Part[] }) {
           <button
             type="submit"
             disabled={busy}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60"
+            className="btn"
           >
             {busy ? "Choosing…" : "Recommend a build"}
           </button>
         </form>
       </Card>
 
-      <div className="space-y-6">
+      <div className="space-y-4">
         {error && (
-          <p role="alert" className="rounded-lg bg-red-50 p-4 text-sm text-red-800 ring-1 ring-red-200">
+          <p role="alert" className="sheet border-err text-sm">
             {error}
           </p>
         )}
@@ -146,8 +146,8 @@ export function HelpMeChoose({ parts }: { parts: Part[] }) {
           <Result result={result} onOpen={() => openInBuilder(result)} />
         ) : (
           !error && (
-            <Card title="Your build">
-              <p className="text-sm text-stone-600">Your recommended build will show here, with why each part was picked.</p>
+            <Card surface="sheet" title="Your build">
+              <p className="text-sm text-ink-soft">Your recommended build will show here, with why each part was picked.</p>
             </Card>
           )
         )}
@@ -159,47 +159,50 @@ export function HelpMeChoose({ parts }: { parts: Part[] }) {
 function Result({ result, onOpen }: { result: Recommendation; onOpen: () => void }) {
   return (
     <Card
+      surface="sheet"
       title="Your build"
       aside={
         result.found && (
           <button
             type="button"
             onClick={onOpen}
-            className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
+            className="btn"
           >
             Open in the builder
           </button>
         )
       }
     >
-      <p className="text-sm text-stone-800" data-testid="recommend-message">
+      <p className="max-w-prose text-sm" data-testid="recommend-message">
         {result.message}
       </p>
       {result.unmet.length > 0 && (
-        <ul className="mt-3 space-y-1 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200" aria-label="Answers that couldn't be met">
+        <ul className="mt-3 space-y-1 border-l-2 border-warn pl-3 text-sm text-warn" aria-label="Answers that couldn't be met">
           {result.unmet.map((line) => (
             <li key={line}>{line}</li>
           ))}
         </ul>
       )}
       {result.picks.length > 0 && (
-        <ol className="mt-4 divide-y divide-stone-100">
+        <ol className="mt-4 divide-y divide-rule border-t-2 border-ink">
           {result.picks.map((pick) => (
             <li key={pick.slug} className="py-3">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="text-xs font-medium uppercase tracking-wide text-stone-500">
-                  {CATEGORY_LABELS[pick.category]}
-                </span>
-                {pick.spec_status === "unverified" && <UnverifiedBadge />}
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-x-3 sm:grid-cols-[7rem_minmax(0,1fr)]">
+                <span className="semiwide text-sm font-semibold text-ink-soft">{CATEGORY_LABELS[pick.category]}</span>
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-semibold">{pick.name}</p>
+                    {pick.spec_status === "unverified" && <UnverifiedBadge />}
+                  </div>
+                  <p className="mt-0.5 max-w-prose text-sm text-ink-soft">{pick.reason}</p>
+                </div>
               </div>
-              <p className="text-sm font-medium text-stone-900">{pick.name}</p>
-              <p className="mt-0.5 text-sm text-stone-600">{pick.reason}</p>
             </li>
           ))}
         </ol>
       )}
       {result.notes.length > 0 && (
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-xs text-stone-600">
+        <ul className="mt-3 list-disc space-y-1 pl-5 text-xs text-ink-soft">
           {result.notes.map((line) => (
             <li key={line}>{line}</li>
           ))}
@@ -224,15 +227,15 @@ function Choice<T extends string>({
 }) {
   return (
     <fieldset>
-      <legend className="text-sm font-medium text-stone-700">{legend}</legend>
-      <div className="mt-1.5 flex flex-wrap gap-2">
+      <legend className="semiwide text-sm font-semibold">{legend}</legend>
+      <div className="mt-1.5 flex flex-wrap gap-1">
         {options.map(([optionValue, label]) => (
           <label
             key={optionValue}
-            className={`cursor-pointer rounded-lg border px-3 py-1.5 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-indigo-300 ${
+            className={`cursor-pointer rounded-[3px] border px-3 py-1.5 text-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink ${
               value === optionValue
-                ? "border-indigo-500 bg-indigo-50 text-indigo-900"
-                : "border-stone-300 bg-white text-stone-700 hover:border-stone-400"
+                ? "border-mat bg-mat font-semibold text-white"
+                : "border-edge bg-white hover:border-ink"
             }`}
           >
             <input

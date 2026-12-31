@@ -3,7 +3,7 @@ import { useState } from "react";
 import { api } from "../../api/client";
 import { WORKLOADS, type AdviceIn, type SetupAdvice, type Workload } from "../../api/types";
 import { useApi } from "../../api/useApi";
-import { Card, Method, VerdictBadge } from "../../components/verdict";
+import { Aside, Card, Method, VerdictBadge } from "../../components/verdict";
 
 // Same defaults as the backend (DEFAULT_UPS_POWER_FACTOR / DEFAULT_UPS_RUNTIME_MARGIN).
 const DEFAULT_POWER_FACTOR = 0.6;
@@ -30,7 +30,7 @@ export function SetupAdvisor({ input, onWorkload }: Props) {
   const { data, error, loading } = useApi(key, fetchAdvice);
 
   return (
-    <Card title="Setup advisor" aside={loading && <span className="text-xs text-stone-500">Working…</span>}>
+    <Card surface="sheet" title="Setup advisor" aside={loading && <Aside>Working…</Aside>}>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="What is the PC mainly for?" htmlFor="workload">
           <select
@@ -65,11 +65,11 @@ export function SetupAdvisor({ input, onWorkload }: Props) {
         </Field>
       </div>
 
-      <div className="mt-5">
+      <div className="mt-6 border-t border-rule pt-5">
         {!key ? (
-          <p className="text-sm text-stone-600">Choose parts to get PSU, UPS and airflow advice.</p>
+          <p className="text-sm text-ink-soft">Choose parts to get PSU, UPS and airflow advice.</p>
         ) : error ? (
-          <p role="alert" className="text-sm text-red-700">{error}</p>
+          <p role="alert" className="text-sm text-err">{error}</p>
         ) : data ? (
           <AdviceView advice={data} />
         ) : null}
@@ -78,13 +78,12 @@ export function SetupAdvisor({ input, onWorkload }: Props) {
   );
 }
 
-const inputClass =
-  "mt-1 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200";
+const inputClass = "field mt-1";
 
 function Field({ label, htmlFor, children }: { label: string; htmlFor: string; children: React.ReactNode }) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="text-sm font-medium text-stone-700">
+      <label htmlFor={htmlFor} className="text-sm font-semibold">
         {label}
       </label>
       {children}
@@ -106,59 +105,59 @@ function parseNumber(text: string, fallback: number): number {
 export function AdviceView({ advice }: { advice: SetupAdvice }) {
   const { power, ups, airflow, workload } = advice;
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <Section title="Power supply" verdict={power.verdict} message={power.message}>
         {power.method && <Method>{power.method}</Method>}
         {(power.notes ?? []).map((note) => (
-          <p key={note} className="mt-2 text-sm text-amber-900">{note}</p>
+          <p key={note} className="mt-2 max-w-prose text-sm text-warn">{note}</p>
         ))}
       </Section>
 
       <Section title="UPS" verdict={ups.verdict} message={ups.message}>
         {ups.method && <Method>{ups.method}</Method>}
-        {ups.waveform && <p className="mt-2 text-sm text-stone-600">{ups.waveform}</p>}
+        {ups.waveform && <p className="mt-2 max-w-prose text-sm text-ink-soft">{ups.waveform}</p>}
       </Section>
 
       <div>
-        <h3 className="text-sm font-semibold text-stone-800">Airflow and cooling</h3>
-        <ul className="mt-2 space-y-2">
+        <h3 className="semiwide font-bold">Airflow and cooling</h3>
+        <ul className="mt-2 divide-y divide-rule">
           {airflow.map((item) => (
-            <li key={item.topic} className="flex gap-2 text-sm">
-              <VerdictBadge verdict={item.verdict} />
-              <span className="min-w-0 break-words">
-                <span className="font-medium">{item.topic}:</span> {item.message}
+            <li key={item.topic} className="flex items-start justify-between gap-3 py-2 text-sm">
+              <span className="min-w-0 max-w-prose break-words">
+                <span className="font-semibold">{item.topic}:</span> {item.message}
               </span>
+              <VerdictBadge verdict={item.verdict} />
             </li>
           ))}
         </ul>
       </div>
 
       <div>
-        <h3 className="text-sm font-semibold text-stone-800">
+        <h3 className="semiwide font-bold">
           Workload guide{workload.workload ? `: ${workload.workload}` : ""}
         </h3>
         {workload.message ? (
-          <p className="mt-1 text-sm text-stone-600">{workload.message}</p>
+          <p className="mt-1 text-sm text-ink-soft">{workload.message}</p>
         ) : (
           <>
-            <p className="mt-1 text-xs text-stone-500">{workload.label}</p>
-            <ul className="mt-2 space-y-2">
+            <p className="mt-1 text-xs text-ink-soft">{workload.label}</p>
+            <ul className="mt-2 divide-y divide-rule">
               {(workload.lines ?? []).map((line) => (
-                <li key={line.what} className="flex gap-2 text-sm">
-                  <VerdictBadge verdict={line.verdict} />
-                  <span>
-                    <span className="font-medium">{line.what}:</span> {line.message}
+                <li key={line.what} className="flex items-start justify-between gap-3 py-2 text-sm">
+                  <span className="min-w-0 max-w-prose">
+                    <span className="font-semibold">{line.what}:</span> {line.message}
                   </span>
+                  <VerdictBadge verdict={line.verdict} />
                 </li>
               ))}
             </ul>
-            {workload.balance && <p className="mt-2 text-sm text-amber-900">{workload.balance}</p>}
-            <p className="mt-2 text-xs text-stone-500">
+            {workload.balance && <p className="mt-2 max-w-prose text-sm text-warn">{workload.balance}</p>}
+            <p className="mt-2 text-xs text-ink-soft">
               Independent reviews:{" "}
               {(workload.reviews ?? []).map((url, i) => (
                 <span key={url}>
-                  {i > 0 && " · "}
-                  <a href={url} target="_blank" rel="noreferrer" className="underline hover:text-stone-800">
+                  {i > 0 && ", "}
+                  <a href={url} target="_blank" rel="noreferrer" className="underline hover:text-ink">
                     {reviewName(url)}
                   </a>
                 </span>
@@ -188,10 +187,10 @@ function Section({ title, verdict, message, children }: { title: string; verdict
   return (
     <div>
       <div className="flex items-center gap-2">
-        <h3 className="text-sm font-semibold text-stone-800">{title}</h3>
+        <h3 className="semiwide font-bold">{title}</h3>
         <VerdictBadge verdict={verdict} />
       </div>
-      <p className="mt-1 text-sm text-stone-700">{message}</p>
+      <p className="mt-1 max-w-prose text-sm">{message}</p>
       {children}
     </div>
   );

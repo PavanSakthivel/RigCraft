@@ -13,17 +13,17 @@ const fetchBuild = (slug: string) => api.getBuild(slug);
 export default function App() {
   const parts = useApi("parts", fetchParts);
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <Link to="/" className="text-2xl font-bold tracking-tight">
-            Rig<span className="text-indigo-600">Craft</span>
+    <div className="mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6 lg:px-8">
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 text-white">
+        <div className="max-w-2xl">
+          <Link to="/" className="wide text-3xl font-extrabold leading-none tracking-tight focus-visible:outline-white">
+            RigCraft
           </Link>
-          <p className="text-sm text-stone-600">
+          <p className="mt-2 text-sm text-mat-text">
             Check a PC build part by part. Every verdict shows its maths and where the numbers came from.
           </p>
         </div>
-        <nav className="flex gap-1 text-sm font-medium" aria-label="Main">
+        <nav className="flex gap-1 text-sm font-semibold" aria-label="Main">
           <NavLink to="/" end className={navClass}>
             Builder
           </NavLink>
@@ -33,11 +33,11 @@ export default function App() {
         </nav>
       </header>
       {parts.error ? (
-        <p role="alert" className="rounded-lg bg-red-50 p-4 text-sm text-red-800 ring-1 ring-red-200">
+        <p role="alert" className="sheet border-err text-sm">
           {parts.error}
         </p>
       ) : !parts.data ? (
-        <p className="text-sm text-stone-600">Loading parts…</p>
+        <p className="text-sm text-mat-text">Loading parts…</p>
       ) : (
         <Routes>
           <Route path="/" element={<Home parts={parts.data} />} />
@@ -46,7 +46,7 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       )}
-      <footer className="mt-10 text-xs text-stone-500">
+      <footer className="mt-10 max-w-2xl text-xs leading-relaxed text-mat-text">
         Specs marked unverified were typed in from the maker's page and haven't been hand-checked yet. No
         prices are shown until real price snapshots exist.
       </footer>
@@ -55,7 +55,9 @@ export default function App() {
 }
 
 function navClass({ isActive }: { isActive: boolean }) {
-  return `rounded-lg px-3 py-1.5 ${isActive ? "bg-indigo-50 text-indigo-800" : "text-stone-600 hover:text-stone-900"}`;
+  return `semiwide rounded-[3px] px-3 py-1.5 focus-visible:outline-white ${
+    isActive ? "bg-sheet text-ink" : "text-mat-text hover:bg-mat-deep hover:text-white"
+  }`;
 }
 
 /** The builder, starting from a recommended build when "Help me choose" sent one. */
@@ -65,7 +67,7 @@ function Home({ parts }: { parts: Part[] }) {
   return (
     <>
       {recommended && (
-        <p className="mb-4 text-sm text-stone-600">
+        <p className="mb-4 text-sm text-mat-text">
           Your recommended build. Change any part and the checks run again.
         </p>
       )}
@@ -79,12 +81,12 @@ function SavedBuild({ parts }: { parts: Part[] }) {
   const build = useApi(slug, fetchBuild);
   if (build.error) {
     return (
-      <p role="alert" className="text-sm text-red-700">
-        {build.error} <Link to="/" className="underline">Start a new build</Link>
+      <p role="alert" className="sheet border-err text-sm">
+        {build.error} <Link to="/" className="font-semibold underline">Start a new build</Link>
       </p>
     );
   }
-  if (!build.data) return <p className="text-sm text-stone-600">Opening build {slug}…</p>;
+  if (!build.data) return <p className="text-sm text-mat-text">Opening build {slug}…</p>;
   const bySlug = new Map(parts.map((p) => [p.slug, p]));
   const initial = selectionFrom(
     build.data.parts.map((p) => p.slug),
@@ -97,8 +99,8 @@ function SavedBuild({ parts }: { parts: Part[] }) {
   );
   return (
     <>
-      <p className="mb-4 text-sm text-stone-600">
-        Saved build <span className="font-mono">{slug}</span>. Changes here don't alter it; save again for a new link.
+      <p className="mb-4 text-sm text-mat-text">
+        Saved build <span className="font-semibold text-white">{slug}</span>. Changes here don't alter it; save again for a new link.
       </p>
       <Builder key={slug} parts={parts} initial={initial} />
     </>
@@ -107,8 +109,8 @@ function SavedBuild({ parts }: { parts: Part[] }) {
 
 function NotFound() {
   return (
-    <p className="text-sm">
-      Nothing here. <Link to="/" className="underline">Start a build</Link>
+    <p className="sheet text-sm">
+      Nothing here. <Link to="/" className="font-semibold underline">Start a build</Link>
     </p>
   );
 }

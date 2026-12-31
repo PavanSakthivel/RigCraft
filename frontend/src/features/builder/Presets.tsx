@@ -9,32 +9,27 @@ export function Presets({ onLoad }: { onLoad: (preset: Preset) => void }) {
   if (error) return null;
   if (!data) return null;
   return (
-    <div className="space-y-2 text-sm">
+    <div className="text-sm">
       {data.presets.map((preset) => (
-        <div key={preset.slug} className="flex items-start justify-between gap-3 rounded-lg border border-stone-200 p-3">
+        <div key={preset.slug} className="flex items-start justify-between gap-3 border-t border-rule py-3 first:border-t-0 first:pt-0">
           <div>
-            <p className="font-medium">{preset.name}</p>
-            <p className="text-xs text-stone-500">
-              {WORKLOADS[preset.workload]} · {preset.description}
-            </p>
+            <p className="font-semibold">{preset.name}</p>
+            <p className="text-xs text-ink-soft">{WORKLOADS[preset.workload]}</p>
+            <p className="mt-1 text-ink-soft">{preset.description}</p>
           </div>
-          <button
-            type="button"
-            onClick={() => onLoad(preset)}
-            className="shrink-0 rounded-lg border border-stone-300 px-2.5 py-1 text-xs font-medium hover:bg-stone-100"
-          >
+          <button type="button" onClick={() => onLoad(preset)} className="btn-plain shrink-0 px-2.5 py-1 text-xs">
             Load
           </button>
         </div>
       ))}
       {data.presets.length === 0 && (
-        <p className="text-stone-600">
+        <p className="text-ink-soft">
           {data.hidden.length
             ? `${data.hidden.length} starter builds will appear here once all their parts' specs have been hand-checked.`
             : "No starter builds yet."}
         </p>
       )}
-      {data.pricing && <p className="text-xs text-stone-500">Prices: {data.pricing}</p>}
+      {data.pricing && <p className="mt-2 text-xs text-ink-soft">Prices: {data.pricing}</p>}
     </div>
   );
 }
