@@ -16,7 +16,10 @@ def make_engine(url: str) -> Engine:
     # SQLite only allows the thread that opened a connection to use it by default;
     # FastAPI serves requests from a thread pool, so that check is turned off.
     connect_args = {"check_same_thread": False} if is_sqlite else {}
-    new_engine = create_engine(url, connect_args=connect_args)
+    # A free host sleeps, and the database's pooler closes idle connections, so check
+    # each pooled connection before use; keep the pool small for the pooler's limits.
+    pool = {} if is_sqlite else {"pool_pre_ping": True, "pool_size": 3, "max_overflow": 2}
+    new_engine = create_engine(url, connect_args=connect_args, **pool)
 
     if is_sqlite:
         # SQLite ignores foreign keys unless asked, while Postgres always enforces them.

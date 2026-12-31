@@ -1,0 +1,27 @@
+# Render Blueprint for the RigCraft API. In the Render Dashboard: New > Blueprint,
+# pick this repo, and fill in the values marked sync: false. See docs/deploy.md.
+services:
+  - type: web
+    name: rigcraft-api
+    runtime: python
+    plan: free
+    region: singapore # nearest Render region to India; put the Supabase project in Singapore too
+    rootDir: backend
+    branch: main
+    # Deploy only after CI passes on main, so a red build never goes live.
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - backend/**
+    buildCommand: pip install -e .
+    # The free plan has no pre-deploy step, so migrations and the catalog seed run on
+    # every start. Both are safe to repeat: the seed only writes parts that changed.
+    startCommand: alembic upgrade head && python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      # Supabase's session pooler string (port 5432), with the password filled in.
+      - key: DATABASE_URL
+        sync: false
+      # JSON list of the frontend's address(es), e.g. ["https://rigcraft.pages.dev"]
+      - key: CORS_ORIGINS
+        sync: false

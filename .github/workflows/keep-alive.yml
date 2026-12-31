@@ -1,0 +1,20 @@
+name: Keep the database awake
+
+# Supabase pauses a free project after a week with little database activity, and the
+# API on Render sleeps when idle. One request a day wakes the API and reads the
+# catalog from the database. Set the repository variable RIGCRAFT_API_URL
+# (Settings > Secrets and variables > Actions > Variables) to the API's address.
+
+on:
+  schedule:
+    - cron: "17 3 * * *" # daily, 08:47 in India
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    if: vars.RIGCRAFT_API_URL != ''
+    steps:
+      - name: Read the catalog through the API
+        # The free API can take about a minute to wake, so allow for it.
+        run: curl --fail --silent --show-error --max-time 120 --retry 3 --retry-delay 20 "${{ vars.RIGCRAFT_API_URL }}/parts" > /dev/null
