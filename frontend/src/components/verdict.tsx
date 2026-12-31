@@ -1,12 +1,11 @@
 import type { Verdict } from "../api/types";
+import { calcLines } from "./calc";
 import { VERDICT_META } from "./verdictMeta";
 
 export function VerdictBadge({ verdict }: { verdict: Verdict }) {
   const meta = VERDICT_META[verdict];
   return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset ${meta.badge}`}
-    >
+    <span className={`mark ${meta.text}`}>
       <span aria-hidden="true">{meta.icon}</span>
       {meta.label}
     </span>
@@ -17,18 +16,31 @@ export function UnverifiedBadge() {
   return (
     <span
       title="Specs typed in from the maker's page but not yet hand-checked by a person"
-      className="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800 ring-1 ring-inset ring-amber-300"
+      className="inline-flex items-center gap-1 text-xs font-medium text-warn before:size-1.5 before:rounded-full before:border before:border-current before:content-['']"
     >
       Unverified specs
     </span>
   );
 }
 
-export function Card({ title, children, aside }: { title: string; children: React.ReactNode; aside?: React.ReactNode }) {
+/**
+ * A surface on the bench. "tray" holds things you pick; "sheet" holds what RigCraft found.
+ */
+export function Card({
+  title,
+  children,
+  aside,
+  surface = "tray",
+}: {
+  title: string;
+  children: React.ReactNode;
+  aside?: React.ReactNode;
+  surface?: "tray" | "sheet";
+}) {
   return (
-    <section className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm">
+    <section className={surface}>
       <div className="mb-4 flex items-baseline justify-between gap-3">
-        <h2 className="text-base font-semibold tracking-tight">{title}</h2>
+        <h2 className="wide text-lg font-bold leading-tight">{title}</h2>
         {aside}
       </div>
       {children}
@@ -36,10 +48,30 @@ export function Card({ title, children, aside }: { title: string; children: Reac
   );
 }
 
-export function Method({ children }: { children: React.ReactNode }) {
+/** Quiet status text beside a surface's heading, such as "Checking…". */
+export function Aside({ children }: { children: React.ReactNode }) {
+  return <span className="text-xs text-ink-soft">{children}</span>;
+}
+
+/**
+ * The worked maths behind a verdict, set as a calculation. The backend sends one string
+ * with steps split by "; " or sentences; each step with " = " puts its result in a column.
+ */
+export function Method({ children }: { children: string }) {
   return (
-    <p className="mt-2 rounded-md bg-stone-100 px-3 py-2 font-mono text-xs leading-relaxed text-stone-700">
-      {children}
-    </p>
+    <div className="calc" role="group" aria-label="How this was worked out">
+      {calcLines(children).map((line, i) =>
+        line.result ? (
+          <p key={i} className="calc-line">
+            <span className="calc-expr">{line.expr}</span>
+            <span className="calc-result">= {line.result}</span>
+          </p>
+        ) : (
+          <p key={i} className="calc-note">
+            {line.expr}
+          </p>
+        ),
+      )}
+    </div>
   );
 }

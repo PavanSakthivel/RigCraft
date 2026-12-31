@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { api } from "../../api/client";
 import { CATEGORY_LABELS, type Part, type PartChoice, type Preset, type RadiatorPosition } from "../../api/types";
 import { useApi } from "../../api/useApi";
-import { Card, UnverifiedBadge } from "../../components/verdict";
+import { Aside, Card, UnverifiedBadge } from "../../components/verdict";
 import { Diagnostics } from "../diagnostics/Diagnostics";
 import { SetupAdvisor } from "../setup/SetupAdvisor";
 import { PartPicker } from "./PartPicker";
@@ -64,10 +64,10 @@ export function Builder({ parts, initial }: Props) {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <div className="space-y-6">
-        <Card title="Parts" aside={<span className="text-xs text-stone-500">{slugs.length} chosen</span>}>
-          <div className="divide-y divide-stone-100">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-6">
+      <div className="space-y-4">
+        <Card title="Parts" aside={<Aside>{slugs.length} chosen</Aside>}>
+          <div className="space-y-1">
             {SINGLE_CATEGORIES.map((category) =>
               category === "cooler" && stock && stockName ? (
                 <StockCooler
@@ -96,7 +96,7 @@ export function Builder({ parts, initial }: Props) {
                       onClick={() =>
                         update({ stockCooler: true, single: { ...selection.single, cooler: undefined } })
                       }
-                      className="-mt-1 mb-2 text-xs font-medium text-indigo-700 hover:text-indigo-900"
+                      className="link-quiet mb-2 ml-0 underline sm:ml-28"
                     >
                       Use the included stock cooler ({stockName})
                     </button>
@@ -135,7 +135,7 @@ export function Builder({ parts, initial }: Props) {
               onClick={() =>
                 setSelection({ ...initial, single: {}, storage: [], radiatorPosition: null, stockCooler: false })
               }
-              className="text-xs font-medium text-stone-500 hover:text-stone-800"
+              className="link-quiet"
             >
               Clear all parts
             </button>
@@ -151,7 +151,7 @@ export function Builder({ parts, initial }: Props) {
         </Card>
       </div>
 
-      <div className="space-y-6">
+      <div className="space-y-4">
         <Diagnostics
           report={analysis.data}
           loading={analysis.loading}
@@ -172,23 +172,23 @@ function StockCooler({ name, cpu, onChoosePart }: { name: string; cpu?: Part; on
     ? cpu.specs.included_cooler_source_url
     : cpu?.spec_source_url;
   return (
-    <div className="py-3" data-testid="stock-cooler">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-medium text-stone-700">{CATEGORY_LABELS.cooler}</span>
-        <button type="button" onClick={onChoosePart} className="text-xs font-medium text-stone-500 hover:text-stone-800">
-          Choose a cooler instead
-        </button>
-      </div>
-      <p className="mt-1 rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 text-sm text-stone-800">
-        Stock cooler: {name}, in the box with the {cpu?.model ?? "CPU"}
-      </p>
-      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 text-xs text-stone-500">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-x-3 py-2 sm:grid-cols-[7rem_minmax(0,1fr)]" data-testid="stock-cooler">
+      <span className="semiwide pt-2 text-sm font-semibold">{CATEGORY_LABELS.cooler}</span>
+      <div>
+        <p className="rounded-[3px] border border-edge bg-sheet px-3 py-2 text-sm">
+          Stock cooler: {name}, in the box with the {cpu?.model ?? "CPU"}
+        </p>
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-soft">
         {cpu?.spec_status === "unverified" && <UnverifiedBadge />}
         {source && (
-          <a href={source} target="_blank" rel="noreferrer" className="underline hover:text-stone-800">
+          <a href={source} target="_blank" rel="noreferrer" className="underline hover:text-ink">
             Where the maker says it's included
           </a>
         )}
+          <button type="button" onClick={onChoosePart} className="link-quiet ml-auto">
+            Choose a cooler instead
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -202,12 +202,12 @@ function RadiatorChoice({
   onChange: (position: RadiatorPosition | null) => void;
 }) {
   return (
-    <fieldset className="mt-3 rounded-lg bg-stone-50 p-3">
+    <fieldset className="mt-3 border-t border-rule pt-3">
       <legend className="sr-only">Radiator position</legend>
-      <p className="text-sm font-medium text-stone-700">Where will the radiator go?</p>
+      <p className="text-sm font-semibold">Where will the radiator go?</p>
       <div className="mt-2 flex gap-4 text-sm">
         {(["front", "top"] as const).map((position) => (
-          <label key={position} className="flex items-center gap-1.5">
+          <label key={position} className="flex items-center gap-1.5 accent-mat">
             <input
               type="radio"
               name="radiator"
@@ -217,7 +217,7 @@ function RadiatorChoice({
             {position === "front" ? "Front" : "Top"}
           </label>
         ))}
-        <label className="flex items-center gap-1.5">
+        <label className="flex items-center gap-1.5 accent-mat">
           <input type="radio" name="radiator" checked={value === null} onChange={() => onChange(null)} />
           Not decided
         </label>
